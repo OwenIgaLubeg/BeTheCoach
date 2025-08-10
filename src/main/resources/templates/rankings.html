@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rankings - Be The Champion Coach</title>
+    <style>
+        /* Rankings Container */
+        .rankings-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Rankings Header */
+        .rankings-header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .rankings-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/images/pattern-bg.png') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+        }
+
+        .rankings-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .rankings-subtitle {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        /* Rankings Table */
+        .rankings-table {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            overflow-x: auto;
+        }
+
+        .rankings-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .rankings-table th,
+        .rankings-table td {
+            padding: 1rem;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .rankings-table th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+            position: sticky;
+            top: 0;
+            z-index: 1;
+        }
+
+        .rankings-table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        /* Rank Column */
+        .rank-column {
+            width: 80px;
+            text-align: center;
+        }
+
+        .rank-number {
+            width: 32px;
+            height: 32px;
+            background: #e8eaf6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto;
+            color: #1a237e;
+            font-weight: 600;
+        }
+
+        .top-3 {
+            width: 40px;
+            height: 40px;
+            color: white;
+        }
+
+        .rank-1 {
+            background: #ffd700;
+        }
+
+        .rank-2 {
+            background: #c0c0c0;
+        }
+
+        .rank-3 {
+            background: #cd7f32;
+        }
+
+        /* User Column */
+        .user-column {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            overflow: hidden;
+        }
+
+        .user-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .user-name {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .user-title {
+            font-size: 0.875rem;
+            color: #666;
+        }
+
+        /* Stats Column */
+        .stats-column {
+            display: flex;
+            gap: 2rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: #666;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filters-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .filter-group {
+            position: relative;
+        }
+
+        .filter-label {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: #666;
+            font-size: 0.875rem;
+        }
+
+        .filter-select {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            appearance: none;
+            background: white;
+            cursor: pointer;
+        }
+
+        .filter-select:focus {
+            border-color: #1a237e;
+            outline: none;
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 0.5rem;
+            margin-top: 2rem;
+        }
+
+        .page-item {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: white;
+            border: 2px solid #e0e0e0;
+            color: #666;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .page-item:hover {
+            border-color: #1a237e;
+            color: #1a237e;
+        }
+
+        .page-item.active {
+            background: #1a237e;
+            border-color: #1a237e;
+            color: white;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .rankings-container {
+                padding: 1rem;
+            }
+            
+            .rankings-header {
+                padding: 1.5rem;
+            }
+            
+            .rankings-title {
+                font-size: 1.5rem;
+            }
+            
+            .user-column {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .stats-column {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            
+            .stat-item {
+                text-align: left;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        /* Loading States */
+        .loading {
+            position: relative;
+        }
+
+        .loading::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        /* Tooltips */
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip:hover::before {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 0.5rem;
+            background: #333;
+            color: white;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            white-space: nowrap;
+            z-index: 1;
+        }
+
+        /* Progress Bars */
+        .progress-bar {
+            height: 4px;
+            background: #e0e0e0;
+            border-radius: 2px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: #1a237e;
+            border-radius: 2px;
+            transition: width 0.3s ease;
+        }
+
+        /* Rankings Card */
+        .ranking-card {
+            transition: transform 0.2s;
+            border-radius: 10px;
+        }
+        .ranking-card:hover {
+            transform: translateY(-5px);
+        }
+        .badge-icon {
+            font-size: 1.2em;
+            margin-left: 5px;
+        }
+        .top-rank {
+            color: gold;
+        }
+        .user-rank {
+            background-color: #e3f2fd;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <!-- User's Current Ranking -->
+        <div class="card mb-4" th:if="${userRanking != null}">
+            <div class="card-body">
+                <h5 class="card-title">Your Rankings</h5>
+                <div class="row">
+                    <div class="col-md-4">
+                        <p class="mb-1">Overall Rank: <span class="h4" th:text="${userRanking.rank}">0</span></p>
+                        <p class="text-muted">Total Votes: <span th:text="${userRanking.totalVotes}">0</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1">Weekly Rank: <span class="h4" th:text="${userRanking.weeklyRank}">0</span></p>
+                        <p class="text-muted">Weekly Votes: <span th:text="${userRanking.weeklyVotes}">0</span></p>
+                    </div>
+                    <div class="col-md-4">
+                        <p class="mb-1">Monthly Rank: <span class="h4" th:text="${userRanking.monthlyRank}">0</span></p>
+                        <p class="text-muted">Monthly Votes: <span th:text="${userRanking.monthlyVotes}">0</span></p>
+                    </div>
+                </div>
+                <div class="mt-2">
+                    <span th:if="${userRanking.topVoterBadge}" class="badge badge-warning mr-2">
+                        <i class="fas fa-trophy"></i> Top Voter
+                    </span>
+                    <span th:if="${userRanking.consistentVoterBadge}" class="badge badge-info mr-2">
+                        <i class="fas fa-calendar-check"></i> Consistent Voter
+                    </span>
+                    <span th:if="${userRanking.teamSupporterBadge}" class="badge badge-success">
+                        <i class="fas fa-star"></i> Team Supporter
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Ranking Filters -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row align-items-center">
+                    <div class="col-md-6">
+                        <div class="btn-group" role="group">
+                            <a th:href="@{/rankings(type='overall')}" 
+                               th:class="${currentType == 'overall'} ? 'btn btn-primary' : 'btn btn-outline-primary'">Overall</a>
+                            <a th:href="@{/rankings(type='weekly')}"
+                               th:class="${currentType == 'weekly'} ? 'btn btn-primary' : 'btn btn-outline-primary'">Weekly</a>
+                            <a th:href="@{/rankings(type='monthly')}"
+                               th:class="${currentType == 'monthly'} ? 'btn btn-primary' : 'btn btn-outline-primary'">Monthly</a>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <select class="form-control" id="teamFilter" onchange="filterByTeam(this.value)">
+                            <option value="">All Teams</option>
+                            <option th:each="team : ${teams}"
+                                    th:value="${team}"
+                                    th:text="${team}"
+                                    th:selected="${team == currentTeam}">Team Name</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Rankings Table -->
+        <div class="card">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover">
+                        <thead>
+                            <tr>
+                                <th>Rank</th>
+                                <th>User</th>
+                                <th>Team</th>
+                                <th>Votes</th>
+                                <th>Badges</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="ranking : ${rankings}"
+                                th:class="${ranking.user.id == #authentication.principal?.id ? 'user-rank' : ''}">
+                                <td>
+                                    <span th:text="${ranking.rank}"
+                                          th:class="${ranking.rank <= 3 ? 'top-rank' : ''}">1</span>
+                                </td>
+                                <td>
+                                    <span th:text="${ranking.user.username}">Username</span>
+                                </td>
+                                <td>
+                                    <span th:text="${ranking.favoriteTeam}">Team</span>
+                                </td>
+                                <td>
+                                    <span th:text="${currentType == 'weekly' ? ranking.weeklyVotes : 
+                                                   currentType == 'monthly' ? ranking.monthlyVotes : 
+                                                   ranking.totalVotes}">0</span>
+                                </td>
+                                <td>
+                                    <i th:if="${ranking.topVoterBadge}" 
+                                       class="fas fa-trophy text-warning badge-icon" 
+                                       title="Top Voter"></i>
+                                    <i th:if="${ranking.consistentVoterBadge}" 
+                                       class="fas fa-calendar-check text-info badge-icon" 
+                                       title="Consistent Voter"></i>
+                                    <i th:if="${ranking.teamSupporterBadge}" 
+                                       class="fas fa-star text-success badge-icon" 
+                                       title="Team Supporter"></i>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Pagination -->
+                <nav th:if="${rankings.totalPages > 1}">
+                    <ul class="pagination justify-content-center">
+                        <li class="page-item" th:classappend="${rankings.first ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/rankings(type=${currentType},team=${currentTeam},page=${rankings.number - 1})}">Previous</a>
+                        </li>
+                        <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, rankings.totalPages - 1)}"
+                            th:classappend="${pageNum == rankings.number ? 'active' : ''}">
+                            <a class="page-link" th:href="@{/rankings(type=${currentType},team=${currentTeam},page=${pageNum})}"
+                               th:text="${pageNum + 1}">1</a>
+                        </li>
+                        <li class="page-item" th:classappend="${rankings.last ? 'disabled' : ''}">
+                            <a class="page-link" th:href="@{/rankings(type=${currentType},team=${currentTeam},page=${rankings.number + 1})}">Next</a>
+                        </li>
+                    </ul>
+                </nav>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        function filterByTeam(team) {
+            const currentUrl = new URL(window.location.href);
+            if (team) {
+                currentUrl.searchParams.set('team', team);
+            } else {
+                currentUrl.searchParams.delete('team');
+            }
+            window.location.href = currentUrl.toString();
+        }
+    </script>
+</body>
+</html>

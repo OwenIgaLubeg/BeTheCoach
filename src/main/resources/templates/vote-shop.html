@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Shop - Be The Champion Coach</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .package-card {
+            transition: transform 0.2s;
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .package-card:hover {
+            transform: translateY(-5px);
+        }
+        .popular-badge {
+            position: absolute;
+            top: -10px;
+            right: 10px;
+            z-index: 1;
+        }
+        .payment-modal .nav-link {
+            border-radius: 0;
+            padding: 1rem;
+        }
+        .payment-modal .nav-link.active {
+            background-color: #007bff;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2 class="text-center mb-4">Buy Extra Votes</h2>
+
+        <!-- Vote Packages -->
+        <div class="row">
+            <div th:each="package : ${packages}" class="col-md-4 mb-4">
+                <div class="card package-card">
+                    <div th:if="${package.bonusVotes != null}" class="popular-badge">
+                        <span class="badge badge-warning">BONUS VOTES</span>
+                    </div>
+                    <div class="card-body text-center">
+                        <h3 class="card-title" th:text="${package.name}">Basic Package</h3>
+                        <div class="my-4">
+                            <h2 class="text-primary mb-0" th:text="${'$' + package.price}">$9.99</h2>
+                            <div class="text-muted">one-time payment</div>
+                        </div>
+                        <div class="mb-4">
+                            <h4 th:text="${package.votes + ' Votes'}">100 Votes</h4>
+                            <div th:if="${package.bonusVotes != null}" class="text-success">
+                                <i class="fas fa-gift"></i>
+                                <span th:text="${'+ ' + package.bonusVotes + ' Bonus Votes'}">
+                                    + 20 Bonus Votes
+                                </span>
+                            </div>
+                        </div>
+                        <button class="btn btn-primary btn-lg btn-block buy-package"
+                                th:data-package-id="${package.id}"
+                                th:data-package-name="${package.name}"
+                                th:data-package-price="${package.price}"
+                                th:data-package-votes="${package.totalVotes}">
+                            Buy Now
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div class="modal fade payment-modal" id="paymentModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">Purchase Votes</h5>
+                    <button type="button" class="close" data-dismiss="modal">
+                        <span>&times;</span>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="package-summary mb-4">
+                        <h6>Package Details</h6>
+                        <div class="d-flex justify-content-between">
+                            <span id="packageName">Basic Package</span>
+                            <span id="packagePrice">$9.99</span>
+                        </div>
+                        <div class="text-muted" id="packageVotes">100 Votes</div>
+                    </div>
+
+                    <!-- Payment Method Tabs -->
+                    <ul class="nav nav-pills nav-fill mb-3">
+                        <li class="nav-item">
+                            <a class="nav-link active" data-toggle="pill" href="#cardPayment">
+                                <i class="fas fa-credit-card"></i> Card Payment
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link" data-toggle="pill" href="#mobilePayment">
+                                <i class="fas fa-mobile-alt"></i> Mobile Money
+                            </a>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content">
+                        <!-- Card Payment Form -->
+                        <div class="tab-pane fade show active" id="cardPayment">
+                            <form id="cardForm">
+                                <div id="card-element" class="form-control mb-3">
+                                    <!-- Stripe Elements will be inserted here -->
+                                </div>
+                                <div id="card-errors" class="alert alert-danger" style="display: none;"></div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    Pay with Card
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Mobile Money Form -->
+                        <div class="tab-pane fade" id="mobilePayment">
+                            <form id="mobileForm">
+                                <div class="form-group">
+                                    <label>Phone Number</label>
+                                    <input type="tel" class="form-control" 
+                                           id="phoneNumber" 
+                                           placeholder="Enter your mobile money number"
+                                           required>
+                                    <small class="form-text text-muted">
+                                        Enter the number registered with mobile money
+                                    </small>
+                                </div>
+                                <button type="submit" class="btn btn-primary btn-block">
+                                    Pay with Mobile Money
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Processing Modal -->
+    <div class="modal fade" id="processingModal" tabindex="-1">
+        <div class="modal-dialog modal-sm">
+            <div class="modal-content">
+                <div class="modal-body text-center py-4">
+                    <div class="spinner-border text-primary mb-3"></div>
+                    <h5>Processing Payment</h5>
+                    <p class="text-muted mb-0">Please wait...</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script src="https://js.stripe.com/v3/"></script>
+    <script th:inline="javascript">
+        $(document).ready(function() {
+            const stripe = Stripe(/*[[${stripePublicKey}]]*/ '');
+            const elements = stripe.elements();
+            const card = elements.create('card');
+            card.mount('#card-element');
+
+            let currentPackageId = null;
+
+            // Handle buy button click
+            $('.buy-package').click(function() {
+                currentPackageId = $(this).data('package-id');
+                $('#packageName').text($(this).data('package-name'));
+                $('#packagePrice').text('$' + $(this).data('package-price'));
+                $('#packageVotes').text($(this).data('package-votes') + ' Votes');
+                $('#paymentModal').modal('show');
+            });
+
+            // Handle card payment
+            $('#cardForm').submit(function(e) {
+                e.preventDefault();
+                const $form = $(this);
+                const $button = $form.find('button');
+                $button.prop('disabled', true);
+
+                // Create payment intent
+                $.post('/shop/purchase/card', { packageId: currentPackageId })
+                    .then(function(response) {
+                        return stripe.confirmCardPayment(response.clientSecret, {
+                            payment_method: {
+                                card: card
+                            }
+                        });
+                    })
+                    .then(function(result) {
+                        if (result.error) {
+                            $('#card-errors').text(result.error.message).show();
+                            $button.prop('disabled', false);
+                        } else {
+                            $('#paymentModal').modal('hide');
+                            $('#processingModal').modal('show');
+                            pollPaymentStatus(result.paymentIntent.id);
+                        }
+                    });
+            });
+
+            // Handle mobile money payment
+            $('#mobileForm').submit(function(e) {
+                e.preventDefault();
+                const $form = $(this);
+                const $button = $form.find('button');
+                $button.prop('disabled', true);
+
+                $.post('/shop/purchase/mobile', {
+                    packageId: currentPackageId,
+                    phoneNumber: $('#phoneNumber').val()
+                })
+                .then(function(response) {
+                    $('#paymentModal').modal('hide');
+                    $('#processingModal').modal('show');
+                    pollPaymentStatus(response.transactionId);
+                })
+                .catch(function(error) {
+                    alert('Failed to initiate mobile money payment. Please try again.');
+                    $button.prop('disabled', false);
+                });
+            });
+
+            function pollPaymentStatus(transactionId) {
+                const checkStatus = () => {
+                    $.get('/shop/payment/status/' + transactionId)
+                        .then(function(response) {
+                            if (response.status === 'COMPLETED') {
+                                $('#processingModal').modal('hide');
+                                alert('Payment successful! You received ' + response.votes + ' votes.');
+                                location.reload();
+                            } else if (response.status === 'FAILED') {
+                                $('#processingModal').modal('hide');
+                                alert('Payment failed. Please try again.');
+                            } else {
+                                setTimeout(checkStatus, 2000);
+                            }
+                        });
+                };
+                checkStatus();
+            }
+        });
+    </script>
+</body>
+</html>

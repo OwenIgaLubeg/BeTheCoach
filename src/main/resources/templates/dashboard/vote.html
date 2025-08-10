@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: html(~{::title}, ~{::content}, ~{::styles}, ~{::scripts})">
+<head>
+    <title>Vote for Players - Be The Champion Coach</title>
+    <th:block th:fragment="styles">
+        <style>
+            .player-card {
+                background: white;
+                border-radius: 15px;
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                border: 3px solid transparent;
+            }
+
+            .player-card:hover {
+                transform: translateY(-3px);
+                box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+            }
+
+            .player-card.selected {
+                border-color: #1a237e;
+                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+            }
+
+            .position-section {
+                background: white;
+                border-radius: 15px;
+                padding: 2rem;
+                margin-bottom: 2rem;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            }
+
+            .position-header {
+                background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+                color: white;
+                padding: 1rem;
+                border-radius: 10px;
+                margin-bottom: 1.5rem;
+            }
+
+            .jersey-number {
+                background: #1a237e;
+                color: white;
+                width: 40px;
+                height: 40px;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                font-weight: bold;
+                margin-right: 1rem;
+            }
+
+            .vote-btn {
+                background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+                color: white;
+                border: none;
+                padding: 0.5rem 1rem;
+                border-radius: 25px;
+                transition: all 0.3s ease;
+            }
+
+            .vote-btn:hover {
+                transform: scale(1.05);
+                box-shadow: 0 4px 15px rgba(76, 175, 80, 0.3);
+            }
+
+            .vote-btn:disabled {
+                background: #ccc;
+                cursor: not-allowed;
+            }
+
+            .vote-count {
+                background: #ff9800;
+                color: white;
+                padding: 0.25rem 0.5rem;
+                border-radius: 15px;
+                font-size: 0.8rem;
+                font-weight: bold;
+            }
+
+            .vote-type-selector {
+                background: white;
+                border-radius: 15px;
+                padding: 1.5rem;
+                margin-bottom: 2rem;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            }
+
+            .vote-type-btn {
+                background: white;
+                border: 2px solid #1a237e;
+                color: #1a237e;
+                padding: 0.75rem 1.5rem;
+                border-radius: 25px;
+                margin-right: 1rem;
+                transition: all 0.3s ease;
+            }
+
+            .vote-type-btn.active {
+                background: #1a237e;
+                color: white;
+            }
+
+            .vote-type-btn:hover {
+                transform: translateY(-2px);
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Header -->
+        <div class="position-section">
+            <h2 class="mb-4">Vote for <span th:text="${teamName}">Team</span> Players</h2>
+            <p class="lead">Select your preferred players for each position to influence the starting lineup.</p>
+        </div>
+
+        <!-- Vote Type Selector -->
+        <div class="vote-type-selector">
+            <h4 class="mb-3">Select Vote Type</h4>
+            <div class="btn-group" role="group">
+                <button type="button" class="btn vote-type-btn active" onclick="setVoteType('DAILY')">
+                    <i class="fas fa-calendar-day"></i> Daily Vote
+                </button>
+                <button type="button" class="btn vote-type-btn" onclick="setVoteType('COMPLETE_LINEUP')">
+                    <i class="fas fa-users"></i> Complete Lineup
+                </button>
+                <button type="button" class="btn vote-type-btn" onclick="setVoteType('PROMO')">
+                    <i class="fas fa-gift"></i> Promo Code Vote
+                </button>
+            </div>
+        </div>
+
+        <!-- Goalkeepers -->
+        <div class="position-section">
+            <div class="position-header">
+                <h3><i class="fas fa-shield-alt"></i> Goalkeepers (GK)</h3>
+                <p>Select your preferred goalkeeper</p>
+            </div>
+            <div class="row">
+                <div th:each="player : ${goalkeepers}" class="col-md-6 col-lg-4">
+                    <div class="player-card" th:attr="data-player-id=${player.id}">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="jersey-number" th:text="${player.jerseyNumber}">1</div>
+                            <div>
+                                <h5 class="mb-1" th:text="${player.firstName + ' ' + player.lastName}">Player Name</h5>
+                                <small class="text-muted" th:text="${player.nationality}">Nationality</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="vote-count" th:text="${playerVotes.get(player.id) != null ? playerVotes.get(player.id) : 0}">0</span>
+                            <button class="btn vote-btn" th:attr="onclick='voteForPlayer(' + ${player.id} + ', \"GK\")'">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Defenders -->
+        <div class="position-section">
+            <div class="position-header">
+                <h3><i class="fas fa-shield-alt"></i> Defenders (DF)</h3>
+                <p>Select your preferred defenders</p>
+            </div>
+            <div class="row">
+                <div th:each="player : ${defenders}" class="col-md-6 col-lg-4">
+                    <div class="player-card" th:attr="data-player-id=${player.id}">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="jersey-number" th:text="${player.jerseyNumber}">2</div>
+                            <div>
+                                <h5 class="mb-1" th:text="${player.firstName + ' ' + player.lastName}">Player Name</h5>
+                                <small class="text-muted" th:text="${player.nationality}">Nationality</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="vote-count" th:text="${playerVotes.get(player.id) != null ? playerVotes.get(player.id) : 0}">0</span>
+                            <button class="btn vote-btn" th:attr="onclick='voteForPlayer(' + ${player.id} + ', \"DF\")'">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Midfielders -->
+        <div class="position-section">
+            <div class="position-header">
+                <h3><i class="fas fa-running"></i> Midfielders (MF)</h3>
+                <p>Select your preferred midfielders</p>
+            </div>
+            <div class="row">
+                <div th:each="player : ${midfielders}" class="col-md-6 col-lg-4">
+                    <div class="player-card" th:attr="data-player-id=${player.id}">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="jersey-number" th:text="${player.jerseyNumber}">6</div>
+                            <div>
+                                <h5 class="mb-1" th:text="${player.firstName + ' ' + player.lastName}">Player Name</h5>
+                                <small class="text-muted" th:text="${player.nationality}">Nationality</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="vote-count" th:text="${playerVotes.get(player.id) != null ? playerVotes.get(player.id) : 0}">0</span>
+                            <button class="btn vote-btn" th:attr="onclick='voteForPlayer(' + ${player.id} + ', \"MF\")'">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Forwards -->
+        <div class="position-section">
+            <div class="position-header">
+                <h3><i class="fas fa-futbol"></i> Forwards (FW)</h3>
+                <p>Select your preferred forwards</p>
+            </div>
+            <div class="row">
+                <div th:each="player : ${forwards}" class="col-md-6 col-lg-4">
+                    <div class="player-card" th:attr="data-player-id=${player.id}">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="jersey-number" th:text="${player.jerseyNumber}">9</div>
+                            <div>
+                                <h5 class="mb-1" th:text="${player.firstName + ' ' + player.lastName}">Player Name</h5>
+                                <small class="text-muted" th:text="${player.nationality}">Nationality</small>
+                            </div>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <span class="vote-count" th:text="${playerVotes.get(player.id) != null ? playerVotes.get(player.id) : 0}">0</span>
+                            <button class="btn vote-btn" th:attr="onclick='voteForPlayer(' + ${player.id} + ', \"FW\")'">
+                                <i class="fas fa-vote-yea"></i> Vote
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="text-center mt-4">
+            <a th:href="@{/dashboard}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <a th:href="@{/dashboard/votes}" class="btn btn-info">
+                <i class="fas fa-chart-bar"></i> View Results
+            </a>
+        </div>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script>
+            let currentVoteType = 'DAILY';
+
+            function setVoteType(voteType) {
+                currentVoteType = voteType;
+                
+                // Update button states
+                document.querySelectorAll('.vote-type-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                event.target.classList.add('active');
+            }
+
+            function voteForPlayer(playerId, position) {
+                fetch('/dashboard/vote/cast', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        playerId: playerId,
+                        position: position,
+                        voteType: currentVoteType
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update vote count
+                        const voteCountElement = event.target.parentElement.querySelector('.vote-count');
+                        const currentCount = parseInt(voteCountElement.textContent);
+                        voteCountElement.textContent = currentCount + 1;
+                        
+                        // Disable button
+                        event.target.disabled = true;
+                        event.target.innerHTML = '<i class="fas fa-check"></i> Voted';
+                        
+                        // Show success message
+                        showAlert('Vote cast successfully!', 'success');
+                    } else {
+                        showAlert('Failed to cast vote: ' + data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Failed to cast vote', 'danger');
+                });
+            }
+
+            function showAlert(message, type) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                const container = document.querySelector('.container');
+                container.insertBefore(alertDiv, container.firstChild);
+                
+                // Auto-dismiss after 3 seconds
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 3000);
+            }
+        </script>
+    </th:block>
+</body>
+</html> 

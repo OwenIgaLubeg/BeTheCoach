@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: html(~{::title}, ~{::content}, ~{::styles}, ~{::scripts})">
+<head>
+    <title>Fan Dashboard - Be The Champion Coach</title>
+    <th:block th:fragment="styles">
+        <style>
+            .dashboard-card {
+                background: white;
+                border-radius: 15px;
+                padding: 2rem;
+                margin-bottom: 2rem;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                transition: transform 0.3s ease;
+            }
+
+            .dashboard-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .stat-card {
+                background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+                color: white;
+                border-radius: 15px;
+                padding: 1.5rem;
+                text-align: center;
+                margin-bottom: 1rem;
+            }
+
+            .stat-number {
+                font-size: 2.5rem;
+                font-weight: 700;
+                margin-bottom: 0.5rem;
+            }
+
+            .stat-label {
+                font-size: 1rem;
+                opacity: 0.9;
+            }
+
+            .team-selection {
+                background: linear-gradient(135deg, #FF6B35 0%, #F7931E 100%);
+                color: white;
+                border-radius: 15px;
+                padding: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            .yanga-selection {
+                background: linear-gradient(135deg, #1a237e 0%, #0d47a1 100%);
+            }
+
+            .quick-action {
+                background: white;
+                border-radius: 10px;
+                padding: 1.5rem;
+                text-align: center;
+                transition: all 0.3s ease;
+                border: 2px solid transparent;
+            }
+
+            .quick-action:hover {
+                border-color: #1a237e;
+                transform: translateY(-3px);
+            }
+
+            .quick-action-icon {
+                font-size: 2.5rem;
+                margin-bottom: 1rem;
+                color: #1a237e;
+            }
+
+            .package-card {
+                background: white;
+                border-radius: 15px;
+                padding: 2rem;
+                margin-bottom: 1rem;
+                border: 3px solid transparent;
+                transition: all 0.3s ease;
+            }
+
+            .package-card.silver {
+                border-color: #C0C0C0;
+            }
+
+            .package-card.gold {
+                border-color: #FFD700;
+            }
+
+            .package-card.platinum {
+                border-color: #E5E4E2;
+            }
+
+            .package-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Welcome Section -->
+        <div class="dashboard-card">
+            <h2 class="mb-4">Welcome, <span th:text="${#authentication.principal.fullName}">Fan</span>! 🏆</h2>
+            <p class="lead">Ready to become the Champion Coach of Dar es Salaam?</p>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${totalVotes}">0</div>
+                    <div class="stat-label">Total Votes Cast</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${userVotes}">0</div>
+                    <div class="stat-label">Your Votes</div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-number" th:text="${dailyVotes != null ? dailyVotes.size() : 0}">0</div>
+                <div class="stat-label">Daily Votes Used</div>
+            </div>
+            <div class="col-md-3">
+                <div class="stat-card">
+                    <div class="stat-number" th:text="${userPackages != null ? userPackages.size() : 0}">0</div>
+                    <div class="stat-label">Active Packages</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Selection -->
+        <div class="dashboard-card" th:if="${teamPreference == null}">
+            <h3 class="mb-4">Choose Your Team</h3>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="team-selection">
+                        <h4>Simba SC</h4>
+                        <p>The Red Lions of Dar es Salaam</p>
+                        <button class="btn btn-light" onclick="selectTeam('Simba SC')">
+                            <i class="fas fa-users"></i> Choose Simba
+                        </button>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="team-selection yanga-selection">
+                        <h4>Yanga Africans FC</h4>
+                        <p>The Green and Yellow Army</p>
+                        <button class="btn btn-light" onclick="selectTeam('Yanga Africans FC')">
+                            <i class="fas fa-users"></i> Choose Yanga
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quick Actions -->
+        <div class="dashboard-card">
+            <h3 class="mb-4">Quick Actions</h3>
+            <div class="row">
+                <div class="col-md-3">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-vote-yea"></i>
+                        </div>
+                        <h5>Vote for Players</h5>
+                        <p>Cast your votes for starting lineup</p>
+                        <a th:href="@{/dashboard/vote}" class="btn btn-primary">
+                            Start Voting
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-gift"></i>
+                        </div>
+                        <h5>Submit Promo Code</h5>
+                        <p>Enter promotional codes</p>
+                        <a th:href="@{/dashboard/promo}" class="btn btn-success">
+                            Submit Code
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-shopping-cart"></i>
+                        </div>
+                        <h5>Buy Vote Packages</h5>
+                        <p>Purchase extra voting power</p>
+                        <a th:href="@{/vote-packages}" class="btn btn-warning">
+                            View Packages
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-chart-bar"></i>
+                        </div>
+                        <h5>View Results</h5>
+                        <p>Check voting statistics</p>
+                        <a th:href="@{/dashboard/votes}" class="btn btn-info">
+                            View Results
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Active Vote Packages -->
+        <div class="dashboard-card" th:if="${userPackages != null and !userPackages.empty}">
+            <h3 class="mb-4">Your Active Packages</h3>
+            <div class="row">
+                <div th:each="userPackage : ${userPackages}" class="col-md-4">
+                    <div class="package-card" th:classappend="${packageDetails.get(userPackage.id).name == 'SILVER' ? 'silver' : (packageDetails.get(userPackage.id).name == 'GOLD' ? 'gold' : 'platinum')}">
+                        <h5 th:text="${packageDetails.get(userPackage.id).displayName}">Package Name</h5>
+                        <p th:text="${packageDetails.get(userPackage.id).description}">Package description</p>
+                        <div class="row">
+                            <div class="col-6">
+                                <small>Complete Lineups:</small>
+                                <div class="font-weight-bold" th:text="${userPackage.completeLineupsRemaining}">0</div>
+                            </div>
+                            <div class="col-6">
+                                <small>Daily Votes:</small>
+                                <div class="font-weight-bold" th:text="${userPackage.dailyVotesRemaining}">0</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Live Features (Platinum Only) -->
+        <div class="dashboard-card" th:if="${hasPlatinumAccess}">
+            <h3 class="mb-4">Live Match Features</h3>
+            <div class="row">
+                <div class="col-md-4">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <h5>Live Substitutions</h5>
+                        <p>Vote for player substitutions</p>
+                        <a th:href="@{/matchday/live}" class="btn btn-danger">
+                            Live Match
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                        <h5>Stadium Entry</h5>
+                        <p>Access to stadium on matchday</p>
+                        <a th:href="@{/dashboard/tickets}" class="btn btn-success">
+                            View Tickets
+                        </a>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="quick-action">
+                        <div class="quick-action-icon">
+                            <i class="fas fa-list-ol"></i>
+                        </div>
+                        <h5>Starting Lineups</h5>
+                        <p>View final team selections</p>
+                        <a th:href="@{/matchday/lineup}" class="btn btn-primary">
+                            View Lineups
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script>
+            function selectTeam(teamName) {
+                fetch('/dashboard/team/select', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ teamName: teamName })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        location.reload();
+                    } else {
+                        alert('Failed to select team: ' + data.message);
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    alert('Failed to select team');
+                });
+            }
+        </script>
+    </th:block>
+</body>
+</html> 

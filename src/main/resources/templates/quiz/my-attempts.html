@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Quiz Attempts - Be The Champion Coach</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .attempt-card {
+            border-radius: 10px;
+            transition: transform 0.2s;
+        }
+        .attempt-card:hover {
+            transform: translateY(-5px);
+        }
+        .stats-card {
+            border-radius: 10px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+        .progress {
+            height: 10px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <h2>My Quiz Attempts</h2>
+
+        <!-- Statistics -->
+        <div class="row mb-4">
+            <div class="col-md-3">
+                <div class="stats-card card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Total Attempts</h5>
+                        <h3 th:text="${attempts.totalElements}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Passed Quizzes</h5>
+                        <h3 th:text="${#lists.size(attempts.content.?[passed])}">0</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Average Score</h5>
+                        <h3 th:with="avg=${attempts.content.?[completed].![score].size() > 0 ? 
+                                      #aggregates.avg(attempts.content.?[completed].![score]) : 0}"
+                            th:text="${#numbers.formatDecimal(avg, 1, 1) + '%'}">0%</h3>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card card">
+                    <div class="card-body text-center">
+                        <h5 class="card-title">Total Votes Earned</h5>
+                        <h3 th:text="${#aggregates.sum(attempts.content.![votesEarned ?: 0])}">0</h3>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Attempts List -->
+        <div class="row">
+            <div class="col-md-6 mb-4" th:each="attempt : ${attempts}">
+                <div class="attempt-card card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${attempt.quiz.title}">Quiz Title</h5>
+                        
+                        <div class="mb-3">
+                            <span class="badge badge-primary mr-2" th:text="${attempt.quiz.category}">Category</span>
+                            <span class="badge badge-info mr-2" th:text="${attempt.quiz.teamCategory}">Team</span>
+                            <span th:if="${attempt.completed}" 
+                                  th:class="'badge ' + (${attempt.passed ? 'badge-success' : 'badge-danger'})"
+                                  th:text="${attempt.passed ? 'Passed' : 'Failed'}">Status</span>
+                        </div>
+
+                        <div th:if="${attempt.completed}" class="mb-3">
+                            <div class="d-flex justify-content-between align-items-center mb-1">
+                                <small>Score</small>
+                                <small th:text="${attempt.score + '/' + attempt.quiz.maxScore}">Score</small>
+                            </div>
+                            <div class="progress">
+                                <div class="progress-bar" role="progressbar"
+                                     th:style="'width: ' + ${(attempt.score * 100) / attempt.quiz.maxScore} + '%'"
+                                     th:classappend="${attempt.passed ? 'bg-success' : 'bg-danger'}"
+                                     th:attr="aria-valuenow=${attempt.score},aria-valuemax=${attempt.quiz.maxScore}">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="far fa-clock"></i>
+                                <span th:if="${attempt.completed}"
+                                      th:with="duration=${#temporals.duration(attempt.startTime, attempt.endTime)}"
+                                      th:text="${duration.toMinutes() + ':' + (duration.toSecondsPart() < 10 ? '0' : '') + duration.toSecondsPart()}">
+                                    Time
+                                </span>
+                                <span th:unless="${attempt.completed}">In Progress</span>
+                            </small>
+                            <div>
+                                <span th:if="${attempt.completed && attempt.passed}" class="mr-2">
+                                    <i class="fas fa-vote-yea"></i>
+                                    <span th:text="${attempt.votesEarned + ' votes earned'}">Votes</span>
+                                </span>
+                                <a th:if="${attempt.completed}"
+                                   th:href="@{/quizzes/result/{id}(id=${attempt.id})}"
+                                   class="btn btn-sm btn-primary">View Results</a>
+                                <a th:unless="${attempt.completed}"
+                                   th:href="@{/quizzes/attempt/{id}(id=${attempt.id})}"
+                                   class="btn btn-sm btn-warning">Continue</a>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="card-footer text-muted">
+                        <small th:text="${#temporals.format(attempt.startTime, 'MMM dd, yyyy HH:mm')}">Date</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${attempts.totalPages > 1}" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${attempts.first ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/quizzes/my-attempts(page=${attempts.number - 1})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, attempts.totalPages - 1)}"
+                    th:classappend="${pageNum == attempts.number ? 'active' : ''}">
+                    <a class="page-link" th:href="@{/quizzes/my-attempts(page=${pageNum})}"
+                       th:text="${pageNum + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${attempts.last ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/quizzes/my-attempts(page=${attempts.number + 1})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+
+        <!-- Action Buttons -->
+        <div class="text-center mt-4 mb-4">
+            <a th:href="@{/quizzes}" class="btn btn-primary">Back to Quizzes</a>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: html(~{::title}, ~{::content}, ~{::styles}, ~{::scripts})">
+<head>
+    <title>Football Knowledge Quiz - Be The Coach</title>
+    <th:block th:fragment="styles">
+        <style>
+            body {
+                min-height: 100vh;
+                display: flex;
+                flex-direction: column;
+                font-family: Arial, sans-serif;
+                background: url('/static/images/quizFootball.jpg') no-repeat center center fixed;
+                background-size: cover;
+            }
+
+            .quiz-content {
+                background-color: rgba(173, 216, 230, 0.9);
+                border-radius: 15px;
+                padding: 2rem;
+                margin: 2rem auto;
+                backdrop-filter: blur(10px);
+                box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            }
+
+            .quiz-title {
+                font-family: sans-serif;
+                color: maroon;
+                font-size: 30px;
+                text-align: center;
+                margin-bottom: 1.5rem;
+            }
+
+            .quiz-card {
+                background-color: rgba(255, 255, 255, 0.9);
+                border-radius: 10px;
+                margin-bottom: 1rem;
+                transition: transform 0.3s;
+                cursor: pointer;
+            }
+
+            .quiz-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .btn-quiz {
+                background-color: maroon;
+                color: white;
+                transition: all 0.3s;
+            }
+
+            .btn-quiz:hover {
+                background-color: #800000;
+                transform: translateY(-2px);
+            }
+
+            a, button, select {
+                cursor: pointer;
+            }
+        body {
+            background: url('/static/images/quizFootball.jpg') no-repeat center center fixed;
+            background-size: cover;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-family: Arial, sans-serif;
+        }
+
+        .content-box {
+            background-color: rgba(173, 216, 230, 0.9);
+            border-radius: 15px;
+            padding: 2rem;
+            margin: 2rem auto;
+            backdrop-filter: blur(10px);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .quiz-title {
+            font-family: sans-serif;
+            color: maroon;
+            font-size: 30px;
+            text-align: center;
+            margin-bottom: 1.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .quiz-card {
+            background-color: rgba(255, 255, 255, 0.9);
+            transition: transform 0.3s;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .quiz-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .quiz-image {
+            height: 200px;
+            object-fit: cover;
+            border-top-left-radius: 10px;
+            border-top-right-radius: 10px;
+        }
+
+        .btn-quiz {
+            background-color: maroon;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .btn-quiz:hover {
+            background-color: #800000;
+            transform: translateY(-2px);
+        }
+
+        a, select, button, input[type='checkbox'] {
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        a:hover, select:hover, button:hover {
+            transform: translateY(-2px);
+        }
+        </style>
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <div class="container mt-5">
+            <div class="quiz-content">
+                <h1 class="quiz-title">Football Quiz</h1>
+                
+                <!-- Quiz List -->
+                <div class="row" th:if="${quizzes != null}">
+                    <div class="col-md-4 mb-4" th:each="quiz : ${quizzes}">
+                        <div class="quiz-card p-3">
+                            <h5 th:text="${quiz.title}">Quiz Title</h5>
+                            <p class="text-muted" th:text="${quiz.description}">Description</p>
+                            <a th:href="@{/quizzes/{id}(id=${quiz.id})}" class="btn btn-quiz">Take Quiz</a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- No Quizzes Message -->
+                <div th:if="${quizzes == null or quizzes.empty}" class="text-center">
+                    <p>No quizzes available at the moment.</p>
+                </div>
+
+    <div class="container content-box">
+        <!-- Filter Section -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <select class="form-control" id="teamFilter" onchange="applyFilters()">
+                            <option value="">All Teams</option>
+                            <option th:each="team : ${teams}"
+                                    th:value="${team}"
+                                    th:text="${team}"
+                                    th:selected="${team == currentTeam}">Team Name</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-control" id="categoryFilter" onchange="applyFilters()">
+                            <option value="">All Categories</option>
+                            <option th:each="cat : ${categories}"
+                                    th:value="${cat}"
+                                    th:text="${cat}"
+                                    th:selected="${cat == currentCategory}">Category</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <select class="form-control" id="difficultyFilter" onchange="applyFilters()">
+                            <option value="">All Difficulties</option>
+                            <option value="1" th:selected="${currentDifficulty == 1}">Beginner</option>
+                            <option value="2" th:selected="${currentDifficulty == 2}">Intermediate</option>
+                            <option value="3" th:selected="${currentDifficulty == 3}">Advanced</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Quiz Grid -->
+        <div class="row">
+            <div class="col-md-4 mb-4" th:each="quiz : ${quizzes}">
+                <div class="card quiz-card h-100">
+                    <img th:if="${quiz.imageUrl}" th:src="${quiz.imageUrl}" class="card-img-top quiz-image" alt="Quiz Image">
+                    <div class="difficulty-badge">
+                        <span class="badge"
+                              th:classappend="${quiz.difficultyLevel == 1 ? 'badge-success' : 
+                                              quiz.difficultyLevel == 2 ? 'badge-warning' : 'badge-danger'}"
+                              th:text="${quiz.difficultyLevel == 1 ? 'Beginner' :
+                                       quiz.difficultyLevel == 2 ? 'Intermediate' : 'Advanced'}">
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <h5 class="card-title" th:text="${quiz.title}">Quiz Title</h5>
+                        <p class="card-text" th:text="${quiz.description}">Quiz description</p>
+                        <div class="mb-3">
+                            <span class="badge badge-primary mr-2" th:text="${quiz.category}">Category</span>
+                            <span class="badge badge-info mr-2" th:text="${quiz.teamCategory}">Team</span>
+                            <span class="badge badge-success" th:text="${quiz.voteReward + ' Votes Reward'}">Reward</span>
+                        </div>
+                        <div class="d-flex justify-content-between align-items-center">
+                            <small class="text-muted">
+                                <i class="far fa-clock"></i>
+                                <span th:text="${quiz.timeLimit + ' minutes'}">Time Limit</span>
+                            </small>
+                            <a th:href="@{/quizzes/{id}(id=${quiz.id})}" class="btn btn-primary">Take Quiz</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Pagination -->
+        <nav th:if="${quizzes.totalPages > 1}" class="mt-4">
+            <ul class="pagination justify-content-center">
+                <li class="page-item" th:classappend="${quizzes.first ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/quizzes(page=${quizzes.number - 1},team=${currentTeam},category=${currentCategory},difficulty=${currentDifficulty})}">Previous</a>
+                </li>
+                <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, quizzes.totalPages - 1)}"
+                    th:classappend="${pageNum == quizzes.number ? 'active' : ''}">
+                    <a class="page-link" th:href="@{/quizzes(page=${pageNum},team=${currentTeam},category=${currentCategory},difficulty=${currentDifficulty})}"
+                       th:text="${pageNum + 1}">1</a>
+                </li>
+                <li class="page-item" th:classappend="${quizzes.last ? 'disabled' : ''}">
+                    <a class="page-link" th:href="@{/quizzes(page=${quizzes.number + 1},team=${currentTeam},category=${currentCategory},difficulty=${currentDifficulty})}">Next</a>
+                </li>
+            </ul>
+        </nav>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer mt-auto py-3 bg-dark text-white">
+        <div class="container text-center">
+            <p class="mb-0">&copy; 2025 Be The Coach. All rights reserved.</p>
+            <div class="mt-2">
+                <a href="#" class="text-white mx-2">Terms of Service</a>
+                <a href="#" class="text-white mx-2">Privacy Policy</a>
+                <a href="#" class="text-white mx-2">Contact Us</a>
+            </div>
+        </div>
+    </footer>
+
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script th:inline="javascript">
+            document.addEventListener('DOMContentLoaded', function() {
+                if (document.getElementById('countdown')) {
+                    let timeLeft = 30;
+                    const countdownElement = document.getElementById('countdown');
+                    const countdownInterval = setInterval(() => {
+                        timeLeft--;
+                        countdownElement.textContent = timeLeft;
+                        if (timeLeft <= 0) {
+                            clearInterval(countdownInterval);
+                            document.querySelector('form').submit();
+                        }
+                    }, 1000);
+                }
+            });
+        </script>
+        <script>
+        function applyFilters() {
+            const team = document.getElementById('teamFilter').value;
+            const category = document.getElementById('categoryFilter').value;
+            const difficulty = document.getElementById('difficultyFilter').value;
+            
+            let url = '/quizzes?';
+            if (team) url += 'team=' + encodeURIComponent(team) + '&';
+            if (category) url += 'category=' + encodeURIComponent(category) + '&';
+            if (difficulty) url += 'difficulty=' + encodeURIComponent(difficulty);
+            
+            window.location.href = url;
+        }
+        </script>
+    </th:block>
+</body>
+</html>

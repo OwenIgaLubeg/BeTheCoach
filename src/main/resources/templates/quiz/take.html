@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${quiz.title + ' - Be The Champion Coach'}">Quiz Title</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        .question-card {
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .option-card {
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #dee2e6;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            padding: 15px;
+        }
+        .option-card:hover {
+            border-color: #007bff;
+            background-color: #f8f9fa;
+        }
+        .option-card.selected {
+            border-color: #007bff;
+            background-color: #e7f1ff;
+        }
+        .match-item {
+            padding: 10px;
+            margin: 5px;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: move;
+        }
+        .sequence-item {
+            padding: 10px;
+            margin: 5px;
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 5px;
+            cursor: move;
+        }
+        #timer {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 1000;
+        }
+    </style>
+</head>
+<body>
+    <!-- Timer -->
+    <div id="timer" class="card">
+        <div class="card-body">
+            <h5 class="card-title">Time Remaining</h5>
+            <h3 id="countdown" class="text-center">00:00</h3>
+        </div>
+    </div>
+
+    <div class="container mt-4">
+        <h2 th:text="${quiz.title}">Quiz Title</h2>
+        <div class="progress mb-4">
+            <div class="progress-bar" role="progressbar" style="width: 0%;" id="progressBar">0%</div>
+        </div>
+
+        <form id="quizForm" th:action="@{/quizzes/attempt/{id}/submit(id=${attempt.id})}" method="POST">
+            <div th:each="question, qStat : ${quiz.questions}" class="question-card card mb-4">
+                <div class="card-body">
+                    <h5 class="card-title">
+                        Question <span th:text="${qStat.count}">1</span>
+                        <small class="text-muted float-right">
+                            <i class="fas fa-star"></i>
+                            <span th:text="${question.points + ' points'}">Points</span>
+                        </small>
+                    </h5>
+                    
+                    <p class="card-text" th:text="${question.questionText}">Question text</p>
+                    
+                    <img th:if="${question.imageUrl}" th:src="${question.imageUrl}" class="img-fluid mb-3" alt="Question Image">
+
+                    <!-- Multiple Choice / True False -->
+                    <div th:if="${question.questionType == T(com.owen.bethecoach.models.QuizQuestion.QuestionType).MULTIPLE_CHOICE || 
+                                question.questionType == T(com.owen.bethecoach.models.QuizQuestion.QuestionType).TRUE_FALSE}"
+                         class="options">
+                        <div th:each="option : ${question.options}" class="option-card"
+                             th:data-value="${option}"
+                             onclick="selectOption(this, 'question' + ${qStat.index})">
+                            <input type="radio" th:name="'question' + ${qStat.index}" th:value="${option}" class="d-none">
+                            <span th:text="${option}">Option</span>
+                        </div>
+                    </div>
+
+                    <!-- Multiple Answer -->
+                    <div th:if="${question.questionType == T(com.owen.bethecoach.models.QuizQuestion.QuestionType).MULTIPLE_ANSWER}"
+                         class="options">
+                        <div th:each="option : ${question.options}" class="option-card"
+                             th:data-value="${option}"
+                             onclick="toggleMultipleOption(this, 'question' + ${qStat.index})">
+                            <input type="checkbox" th:name="'question' + ${qStat.index}" th:value="${option}" class="d-none">
+                            <span th:text="${option}">Option</span>
+                        </div>
+                    </div>
+
+                    <!-- Match Pairs -->
+                    <div th:if="${question.questionType == T(com.owen.bethecoach.models.QuizQuestion.QuestionType).MATCH_PAIRS}"
+                         class="match-pairs row">
+                        <div class="col-md-5">
+                            <div class="match-items-left" th:attr="data-question=${qStat.index}">
+                                <div th:each="pair : ${question.matchPairs}" class="match-item"
+                                     th:text="${pair.left}"
+                                     th:attr="data-value=${pair.left}"
+                                     draggable="true"
+                                     ondragstart="drag(event)">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-md-2 text-center">
+                            <i class="fas fa-arrows-alt-h fa-2x text-muted"></i>
+                        </div>
+                        <div class="col-md-5">
+                            <div class="match-items-right" th:attr="data-question=${qStat.index}">
+                                <div th:each="pair : ${question.matchPairs}" class="match-item"
+                                     th:text="${pair.right}"
+                                     th:attr="data-value=${pair.right}"
+                                     draggable="true"
+                                     ondragstart="drag(event)">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sequence -->
+                    <div th:if="${question.questionType == T(com.owen.bethecoach.models.QuizQuestion.QuestionType).SEQUENCE}"
+                         class="sequence-items"
+                         th:attr="data-question=${qStat.index}">
+                        <div th:each="item : ${question.sequenceItems}" class="sequence-item"
+                             th:text="${item}"
+                             th:attr="data-value=${item}"
+                             draggable="true"
+                             ondragstart="drag(event)"
+                             ondrop="drop(event)"
+                             ondragover="allowDrop(event)">
+                        </div>
+                    </div>
+
+                    <!-- Fill in the Blank -->
+                    <div th:if="${question.questionType == T(com.owen.bethecoach.models.QuizQuestion.QuestionType).FILL_BLANK}"
+                         class="fill-blank">
+                        <input type="text" th:name="'question' + ${qStat.index}" class="form-control"
+                               placeholder="Type your answer here">
+                    </div>
+                </div>
+            </div>
+
+            <div class="text-center mb-4">
+                <button type="submit" class="btn btn-primary btn-lg">Submit Quiz</button>
+            </div>
+        </form>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script th:inline="javascript">
+        // Timer
+        const timeLimit = /*[[${quiz.timeLimit}]]*/ 0;
+        let timeLeft = timeLimit * 60;
+        
+        function updateTimer() {
+            const minutes = Math.floor(timeLeft / 60);
+            const seconds = timeLeft % 60;
+            document.getElementById('countdown').textContent = 
+                `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeLeft <= 0) {
+                document.getElementById('quizForm').submit();
+            } else {
+                timeLeft--;
+            }
+        }
+
+        setInterval(updateTimer, 1000);
+
+        // Progress Bar
+        function updateProgress() {
+            const total = document.querySelectorAll('.question-card').length;
+            const answered = document.querySelectorAll('.option-card.selected').length;
+            const percentage = (answered / total) * 100;
+            
+            document.getElementById('progressBar').style.width = percentage + '%';
+            document.getElementById('progressBar').textContent = Math.round(percentage) + '%';
+        }
+
+        // Multiple Choice
+        function selectOption(element, questionName) {
+            const options = element.parentElement.getElementsByClassName('option-card');
+            Array.from(options).forEach(opt => opt.classList.remove('selected'));
+            element.classList.add('selected');
+            element.querySelector('input').checked = true;
+            updateProgress();
+        }
+
+        // Multiple Answer
+        function toggleMultipleOption(element, questionName) {
+            element.classList.toggle('selected');
+            element.querySelector('input').checked = !element.querySelector('input').checked;
+            updateProgress();
+        }
+
+        // Drag and Drop
+        function drag(ev) {
+            ev.dataTransfer.setData("text", ev.target.getAttribute('data-value'));
+        }
+
+        function allowDrop(ev) {
+            ev.preventDefault();
+        }
+
+        function drop(ev) {
+            ev.preventDefault();
+            const data = ev.dataTransfer.getData("text");
+            const draggedElement = document.querySelector(`[data-value="${data}"]`);
+            const dropZone = ev.target.closest('.match-items-right, .sequence-items');
+            
+            if (dropZone) {
+                const temp = ev.target.getAttribute('data-value');
+                ev.target.setAttribute('data-value', data);
+                ev.target.textContent = data;
+                draggedElement.setAttribute('data-value', temp);
+                draggedElement.textContent = temp;
+            }
+        }
+
+        // Form Submission
+        document.getElementById('quizForm').onsubmit = function(e) {
+            e.preventDefault();
+            
+            const answers = [];
+            const questions = document.querySelectorAll('.question-card');
+            
+            questions.forEach((question, index) => {
+                const questionType = question.querySelector('.options, .match-pairs, .sequence-items, .fill-blank');
+                const response = {
+                    questionId: index,
+                    answers: []
+                };
+
+                if (questionType.classList.contains('options')) {
+                    const selected = question.querySelectorAll('input:checked');
+                    response.answers = Array.from(selected).map(input => input.value);
+                } else if (questionType.classList.contains('match-pairs')) {
+                    const pairs = [];
+                    const leftItems = question.querySelectorAll('.match-items-left .match-item');
+                    leftItems.forEach(left => {
+                        const rightMatch = question.querySelector(`.match-items-right [data-value="${left.getAttribute('data-pair')}"]`);
+                        if (rightMatch) {
+                            pairs.push({
+                                left: left.getAttribute('data-value'),
+                                right: rightMatch.getAttribute('data-value')
+                            });
+                        }
+                    });
+                    response.answers = pairs;
+                } else if (questionType.classList.contains('sequence-items')) {
+                    const items = question.querySelectorAll('.sequence-item');
+                    response.answers = Array.from(items).map(item => item.getAttribute('data-value'));
+                } else if (questionType.classList.contains('fill-blank')) {
+                    response.answers = [question.querySelector('input').value];
+                }
+
+                answers.push(response);
+            });
+
+            fetch(this.action, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(answers)
+            })
+            .then(response => response.json())
+            .then(data => {
+                window.location.href = '/quizzes/result/' + data.attemptId;
+            })
+            .catch(error => console.error('Error:', error));
+        };
+    </script>
+</body>
+</html>

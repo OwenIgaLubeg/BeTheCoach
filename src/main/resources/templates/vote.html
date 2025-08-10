@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: html(~{::title}, ~{::content}, ~{::styles}, ~{::scripts})">
+<head>
+    <title>Vote for Starting Lineup - Be The Coach</title>
+    <th:block th:fragment="styles">
+        <style>
+            .vote-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 2rem;
+            }
+
+            .vote-header {
+                background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+                color: white;
+                padding: 2rem;
+                border-radius: 15px;
+                margin-bottom: 2rem;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .vote-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('/images/pattern-bg.png') center/cover;
+                opacity: 0.1;
+                z-index: 0;
+            }
+
+            .header-content {
+                position: relative;
+                z-index: 1;
+            }
+
+            .vote-title {
+                font-size: 2rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+            }
+
+            .vote-subtitle {
+                font-size: 1.1rem;
+                opacity: 0.9;
+            }
+
+            .vote-options {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 1.5rem;
+                margin-bottom: 2rem;
+            }
+
+            .vote-option {
+                background: white;
+                border-radius: 10px;
+                padding: 1.5rem;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                cursor: pointer;
+            }
+
+            .vote-option:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            }
+
+            .vote-option.selected {
+                border: 2px solid #1a237e;
+                background: #e8eaf6;
+            }
+
+            .option-header {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .option-icon {
+                width: 48px;
+                height: 48px;
+                background: #e8eaf6;
+                border-radius: 50%;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                color: #1a237e;
+            }
+
+            .option-title {
+                font-weight: 600;
+                color: #333;
+                margin-bottom: 0.25rem;
+            }
+
+            .option-description {
+                color: #666;
+                font-size: 0.875rem;
+                line-height: 1.5;
+            }
+
+            .vote-timer {
+                background: white;
+                border-radius: 10px;
+                padding: 1.5rem;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                margin-bottom: 2rem;
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+            }
+
+            .timer-label {
+                font-weight: 600;
+                color: #333;
+            }
+
+            .timer-value {
+                font-size: 1.5rem;
+                font-weight: 700;
+                color: #1a237e;
+            }
+
+            .vote-submit {
+                text-align: center;
+                margin-top: 2rem;
+            }
+
+            .submit-button {
+                background: #1a237e;
+                color: white;
+                border: none;
+                padding: 1rem 2rem;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+            }
+
+            .submit-button:hover {
+                background: #283593;
+                transform: translateY(-2px);
+            }
+
+            .submit-button:disabled {
+                background: #e0e0e0;
+                cursor: not-allowed;
+                transform: none;
+            }
+
+            @media (max-width: 768px) {
+                .vote-container {
+                    padding: 1rem;
+                }
+
+                .vote-header {
+                    padding: 1.5rem;
+                }
+
+                .vote-title {
+                    font-size: 1.5rem;
+                }
+
+                .vote-options {
+                    grid-template-columns: 1fr;
+                }
+
+                .vote-timer {
+                    flex-direction: column;
+                    gap: 1rem;
+                    text-align: center;
+                }
+            }
+        </style>
+        <link rel="stylesheet" th:href="@{/css/pages/vote.css}">
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Navigation -->
+        <div th:replace="layout/navigation :: pageNavigation(breadcrumb='Vote', pageContext='voting')">
+        <!-- Team Filter -->
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Filter by Team</h5>
+                        <select class="form-control" id="teamFilter" onchange="filterByTeam()">
+                            <option value="">All Teams</option>
+                            <option th:each="team : ${teams}" 
+                                    th:value="${team.id}"
+                                    th:text="${team.name}"
+                                    th:selected="${team.id == favoriteTeam?.id}">Team Name</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="card-title">Set Favorite Team</h5>
+                        <select class="form-control" id="favoriteTeam" onchange="setFavoriteTeam()">
+                            <option value="">Select Favorite Team</option>
+                            <option th:each="team : ${teams}" 
+                                    th:value="${team.id}"
+                                    th:text="${team.name}"
+                                    th:selected="${team.id == favoriteTeam?.id}">Team Name</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="row mb-4">
+            <div class="col-12">
+                <div class="alert alert-info">
+                    <strong>Remaining Votes:</strong> <span id="remainingVotes" th:text="${remainingVotes}">3</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-8">
+                <!-- Position tabs -->
+                <ul class="nav nav-tabs" id="positionTabs" role="tablist">
+                    <li class="nav-item" th:each="position : ${T(com.owen.bethecoach.models.Player.Position).values()}">
+                        <a class="nav-link" 
+                           th:classappend="${position.name() == 'GOALKEEPER'} ? 'active' : ''"
+                           th:href="'#' + ${position.name()}"
+                           th:text="${position.name()}"
+                           data-toggle="tab">GOALKEEPER</a>
+                    </li>
+                </ul>
+
+                <!-- Position content -->
+                <div class="tab-content mt-3" id="positionContent">
+                    <div th:each="entry : ${playersByPosition}" 
+                         th:id="${entry.key.name()}"
+                         class="tab-pane fade"
+                         th:classappend="${entry.key.name() == 'GOALKEEPER'} ? 'show active' : ''">
+                        
+                        <div class="row">
+                            <div th:each="player : ${entry.value}" class="col-md-4 mb-4">
+                                <div class="card player-card" th:data-player-id="${player.id}">
+                                    <div class="card-body text-center">
+                                        <h5 class="card-title" th:text="${player.name}">Player Name</h5>
+                                        <p class="card-text">
+                                            <span class="badge badge-primary" th:text="${player.team.name}">Team Name</span>
+                                            <span class="badge badge-secondary" th:text="${'#' + player.jerseyNumber}">Jersey Number</span>
+                                        </p>
+                                        <button class="btn btn-primary vote-btn"
+                                                th:disabled="${remainingVotes == 0}"
+                                                onclick="castVote(this)">
+                                            Vote
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-md-4">
+                <div class="card">
+                    <div class="card-header">
+                        <h5>Your Selections</h5>
+                    </div>
+                    <div class="card-body">
+                        <ul class="list-group" id="userSelections">
+                            <li th:each="vote : ${userVotes}" 
+                                class="list-group-item d-flex justify-content-between align-items-center">
+                                <span th:text="${vote.player.name}">Player Name</span>
+                                <span class="badge badge-primary" 
+                                      th:text="${vote.player.position}">Position</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script>
+            function filterByTeam() {
+                const teamId = document.getElementById('teamFilter').value;
+                window.location.href = `/vote?teamId=${teamId}`;
+            }
+
+            function setFavoriteTeam() {
+                const teamId = document.getElementById('favoriteTeam').value;
+                if (!teamId) return;
+
+                fetch('/preferences/team', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+                    },
+                    body: `teamId=${teamId}`
+                })
+                .then(response => {
+                    if (response.ok) {
+                        // Show toast notification
+                        const toast = new bootstrap.Toast(document.getElementById('favoriteTeamToast'));
+                        toast.show();
+                    } else {
+                        throw new Error('Failed to update favorite team');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    const errorToast = new bootstrap.Toast(document.getElementById('errorToast'));
+                    errorToast.show();
+                });
+            }
+
+            function castVote(button) {
+                const playerId = button.closest('.player-card').dataset.playerId;
+                const playerName = button.closest('.player-card').querySelector('.card-title').textContent;
+                
+                fetch('/vote/cast', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+                    },
+                    body: `playerId=${playerId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Update remaining votes
+                        document.getElementById('remainingVotes').textContent = data.remainingVotes;
+                        
+                        // Disable vote buttons if no votes remaining
+                        if (data.remainingVotes === 0) {
+                            document.querySelectorAll('.vote-btn').forEach(btn => btn.disabled = true);
+                        }
+                        
+                        // Show success toast
+                        document.getElementById('voteSuccessMessage').textContent = 
+                            `Successfully voted for ${playerName}`;
+                        const successToast = new bootstrap.Toast(document.getElementById('voteSuccessToast'));
+                        successToast.show();
+                        
+                        // Refresh user selections
+                        refreshUserSelections();
+                    } else {
+                        throw new Error(data.message || 'Vote failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('errorMessage').textContent = 
+                        error. message || 'Error casting vote. Please try again.';
+                    const errorToast = new bootstrap.Toast(document.getElementById('errorToast'));
+                    errorToast.show();
+                });
+            }
+
+            function refreshUserSelections() {
+                fetch('/vote/selections')
+                    .then(response => response.text())
+                    .then(html => {
+                        document.getElementById('userSelections').innerHTML = html;
+                    });
+            }
+
+            // Initialize tooltips and popovers
+            document.addEventListener('DOMContentLoaded', function() {
+                const tooltipTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="tooltip"]'));
+                tooltipTriggerList.map(function(tooltipTriggerEl) {
+                    return new bootstrap.Tooltip(tooltipTriggerEl);
+                });
+
+                const popoverTriggerList = [].slice.call(document.querySelectorAll('[data-bs-toggle="popover"]'));
+                popoverTriggerList.map(function(popoverTriggerEl) {
+                    return new bootstrap.Popover(popoverTriggerEl);
+                });
+            });
+        </script>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div id="voteSuccessToast" class="toast" role="alert">
+                <div class="toast-header bg-success text-white">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong class="me-auto">Success</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="voteSuccessMessage"></div>
+            </div>
+
+            <div id="favoriteTeamToast" class="toast" role="alert">
+                <div class="toast-header bg-primary text-white">
+                    <i class="fas fa-star me-2"></i>
+                    <strong class="me-auto">Favorite Team</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body">Your favorite team has been updated successfully!</div>
+            </div>
+
+            <div id="errorToast" class="toast" role="alert">
+                <div class="toast-header bg-danger text-white">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong class="me-auto">Error</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="errorMessage"></div>
+            </div>
+        </div>
+    </th:block>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notifications - Be The Champion Coach</title>
+    <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <style>
+        /* Notifications Container */
+        .notifications-container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        /* Notifications Header */
+        .notifications-header {
+            background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+            color: white;
+            padding: 2rem;
+            border-radius: 15px;
+            margin-bottom: 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .notifications-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('/images/pattern-bg.png') center/cover;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .header-content {
+            position: relative;
+            z-index: 1;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .notifications-title {
+            font-size: 2rem;
+            font-weight: 700;
+        }
+
+        .notifications-count {
+            background: rgba(255,255,255,0.2);
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+        }
+
+        /* Notifications List */
+        .notifications-list {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .notification-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            transition: all 0.3s ease;
+            display: flex;
+            gap: 1rem;
+            position: relative;
+        }
+
+        .notification-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .notification-item.unread {
+            background: #f8f9fa;
+        }
+
+        .notification-item.unread::before {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 0;
+            bottom: 0;
+            width: 4px;
+            background: #1a237e;
+            border-radius: 4px 0 0 4px;
+        }
+
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            background: #e8eaf6;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #1a237e;
+            flex-shrink: 0;
+        }
+
+        .notification-content {
+            flex: 1;
+        }
+
+        .notification-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-message {
+            color: #666;
+            font-size: 0.875rem;
+            line-height: 1.5;
+            margin-bottom: 0.5rem;
+        }
+
+        .notification-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #999;
+        }
+
+        .notification-time {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        /* Action Buttons */
+        .notification-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-button {
+            padding: 0.25rem 0.5rem;
+            border: none;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .mark-read {
+            background: #e8eaf6;
+            color: #1a237e;
+        }
+
+        .mark-read:hover {
+            background: #c5cae9;
+        }
+
+        .delete {
+            background: #ffebee;
+            color: #f44336;
+        }
+
+        .delete:hover {
+            background: #ffcdd2;
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            margin-bottom: 2rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .filters-grid {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-chip {
+            padding: 0.5rem 1rem;
+            border-radius: 20px;
+            font-size: 0.875rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .filter-chip:hover {
+            background: #e0e0e0;
+        }
+
+        .filter-chip.active {
+            background: #1a237e;
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 3rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin: 2rem 0;
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            color: #9e9e9e;
+            margin-bottom: 1rem;
+        }
+
+        .empty-text {
+            color: #666;
+            margin-bottom: 1.5rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .notifications-container {
+                padding: 1rem;
+            }
+            
+            .notifications-header {
+                padding: 1.5rem;
+            }
+            
+            .notifications-title {
+                font-size: 1.5rem;
+            }
+            
+            .notification-item {
+                padding: 1rem;
+            }
+            
+            .notification-actions {
+                flex-direction: column;
+            }
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fade-in {
+            animation: fadeIn 0.5s ease-out forwards;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+            }
+            to {
+                transform: translateX(0);
+            }
+        }
+
+        .new-notification {
+            animation: slideIn 0.3s ease-out forwards;
+        }
+
+        /* Loading States */
+        .loading {
+            position: relative;
+        }
+
+        .loading::after {
+            content: "";
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255,255,255,0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 10px;
+        }
+
+        /* Notification Types */
+        .type-match {
+            border-left: 4px solid #4caf50;
+        }
+
+        .type-announcement {
+            border-left: 4px solid #2196f3;
+        }
+
+        .type-alert {
+            border-left: 4px solid #f44336;
+        }
+
+        .type-achievement {
+            border-left: 4px solid #ffc107;
+        }
+
+        .notification-card {
+            transition: transform 0.2s;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            position: relative;
+        }
+        .notification-card:hover {
+            transform: translateY(-2px);
+        }
+        .notification-card.unread {
+            border-left: 4px solid #007bff;
+        }
+        .notification-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 15px;
+        }
+        .notification-time {
+            font-size: 0.8em;
+            color: #6c757d;
+        }
+        .mark-read {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            opacity: 0;
+            transition: opacity 0.2s;
+        }
+        .notification-card:hover .mark-read {
+            opacity: 1;
+        }
+        .notification-empty {
+            text-align: center;
+            padding: 50px 0;
+            color: #6c757d;
+        }
+    </style>
+</head>
+<body>
+    <div class="container mt-4">
+        <div class="d-flex justify-content-between align-items-center mb-4">
+            <h2>Notifications</h2>
+            <div>
+                <button id="markAllRead" class="btn btn-outline-primary"
+                        th:if="${unreadCount > 0}">
+                    Mark All as Read
+                </button>
+            </div>
+        </div>
+
+        <!-- Notifications List -->
+        <div th:if="${not #lists.isEmpty(notifications.content)}">
+            <div th:each="notification : ${notifications.content}" 
+                 th:id="'notification-' + ${notification.id}"
+                 class="notification-card card"
+                 th:classappend="${!notification.read ? 'unread' : ''}">
+                <div class="card-body d-flex align-items-start">
+                    <div th:class="'notification-icon bg-' + ${notification.type == 'MATCH_RESULT' ? 'success' : 
+                                                              notification.type == 'COACH_VICTORY' ? 'warning' : 
+                                                              'info'} + ' text-white'">
+                        <i th:class="${notification.iconClass}"></i>
+                    </div>
+                    <div class="flex-grow-1">
+                        <h5 class="card-title mb-1" th:text="${notification.title}">Notification Title</h5>
+                        <p class="card-text mb-1" th:text="${notification.message}">Notification message</p>
+                        <small class="notification-time" 
+                               th:text="${#temporals.format(notification.createdAt, 'dd MMM yyyy HH:mm')}">
+                            Time
+                        </small>
+                        <a th:if="${notification.link}" 
+                           th:href="${notification.link}" 
+                           class="btn btn-sm btn-outline-primary mt-2">
+                            View Details
+                        </a>
+                    </div>
+                    <button th:if="${!notification.read}"
+                            class="mark-read btn btn-sm btn-link text-muted"
+                            th:onclick="'markAsRead(' + ${notification.id} + ')'">
+                        <i class="fas fa-check"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Pagination -->
+            <nav th:if="${notifications.totalPages > 1}" class="mt-4">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item" th:classappend="${notifications.first ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/notifications(page=${notifications.number - 1})}">Previous</a>
+                    </li>
+                    <li class="page-item" th:each="pageNum : ${#numbers.sequence(0, notifications.totalPages - 1)}"
+                        th:classappend="${pageNum == notifications.number ? 'active' : ''}">
+                        <a class="page-link" th:href="@{/notifications(page=${pageNum})}"
+                           th:text="${pageNum + 1}">1</a>
+                    </li>
+                    <li class="page-item" th:classappend="${notifications.last ? 'disabled' : ''}">
+                        <a class="page-link" th:href="@{/notifications(page=${notifications.number + 1})}">Next</a>
+                    </li>
+                </ul>
+            </nav>
+        </div>
+
+        <!-- Empty State -->
+        <div th:if="${#lists.isEmpty(notifications.content)}" class="notification-empty">
+            <i class="far fa-bell fa-3x mb-3"></i>
+            <h4>No Notifications</h4>
+            <p>You're all caught up! Check back later for updates.</p>
+        </div>
+    </div>
+
+    <script src="https://code.jquery.com/jquery-3.5.1.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@popperjs/core@2.5.4/dist/umd/popper.min.js"></script>
+    <script src="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/js/bootstrap.min.js"></script>
+    <script>
+        function markAsRead(notificationId) {
+            fetch(`/notifications/${notificationId}/read`, {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    const notification = document.getElementById(`notification-${notificationId}`);
+                    notification.classList.remove('unread');
+                    notification.querySelector('.mark-read').style.display = 'none';
+                    updateUnreadCount();
+                }
+            });
+        }
+
+        document.getElementById('markAllRead')?.addEventListener('click', function() {
+            fetch('/notifications/read-all', {
+                method: 'POST'
+            })
+            .then(response => {
+                if (response.ok) {
+                    document.querySelectorAll('.notification-card.unread').forEach(card => {
+                        card.classList.remove('unread');
+                        card.querySelector('.mark-read').style.display = 'none';
+                    });
+                    this.style.display = 'none';
+                    updateUnreadCount();
+                }
+            });
+        });
+
+        function updateUnreadCount() {
+            fetch('/notifications/unread-count')
+                .then(response => response.json())
+                .then(count => {
+                    const badge = document.getElementById('notificationBadge');
+                    if (badge) {
+                        badge.textContent = count;
+                        badge.style.display = count > 0 ? 'inline' : 'none';
+                    }
+                    const markAllBtn = document.getElementById('markAllRead');
+                    if (markAllBtn) {
+                        markAllBtn.style.display = count > 0 ? 'block' : 'none';
+                    }
+                });
+        }
+
+        // Connect to WebSocket for real-time notifications
+        const socket = new SockJS('/ws');
+        const stompClient = Stomp.over(socket);
+        
+        stompClient.connect({}, function(frame) {
+            const userId = document.getElementById('userId').value;
+            stompClient.subscribe('/user/' + userId + '/queue/notifications', function(message) {
+                const notification = JSON.parse(message.body);
+                if (notification.type === 'NEW_NOTIFICATION') {
+                    location.reload(); // Refresh to show new notification
+                }
+            });
+        });
+    </script>
+</body>
+</html>

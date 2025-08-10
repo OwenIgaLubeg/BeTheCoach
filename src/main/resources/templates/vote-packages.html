@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vote Packages - BeTheCoach</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link th:href="@{/css/main.css}" rel="stylesheet">
+</head>
+<body>
+    <!-- Hero Section -->
+    <section class="hero-section vote-hero">
+        <div class="hero-overlay"></div>
+        <div class="container">
+            <div class="hero-content text-center">
+                <h1 class="hero-title">Choose Your Voting Power</h1>
+                <p class="hero-subtitle">Unlock exclusive features and maximize your influence in the beautiful game</p>
+                <div class="hero-badges">
+                    <span class="badge simba-badge">
+                        <i class="fas fa-star"></i>
+                        Simba SC
+                    </span>
+                    <span class="badge yanga-badge">
+                        <i class="fas fa-star"></i>
+                        Yanga Africans
+                    </span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Package Selection -->
+    <section class="packages-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Voting Packages</h2>
+                <p class="section-description">Select the perfect package to enhance your coaching experience</p>
+            </div>
+
+            <div class="packages-grid">
+                <!-- Basic Package -->
+                <div class="package-card basic-package animate-fade-in-up" style="animation-delay: 0.1s;">
+                    <div class="package-header">
+                        <div class="package-icon">
+                            <img src="/images/ui-elements/packages-icons/silver-package-icon.jpg" alt="Silver Package" class="package-icon-img">
+                        </div>
+                        <h3 class="package-name">Basic Package</h3>
+                        <div class="package-price">
+                            <span class="currency">$</span>
+                            <span class="amount">9.99</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="package-features">
+                        <ul class="features-list">
+                            <li><i class="fas fa-check"></i> 100 votes per month</li>
+                            <li><i class="fas fa-check"></i> Basic team statistics</li>
+                            <li><i class="fas fa-check"></i> Match predictions</li>
+                            <li><i class="fas fa-check"></i> Community access</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="package-footer">
+                        <button class="btn btn-primary package-btn">
+                            <i class="fas fa-shopping-cart"></i>
+                            Choose Basic
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Premium Package -->
+                <div class="package-card premium-package featured animate-fade-in-up" style="animation-delay: 0.2s;">
+                    <div class="featured-badge">
+                        <i class="fas fa-crown"></i>
+                        Most Popular
+                    </div>
+                    
+                    <div class="package-header">
+                        <div class="package-icon">
+                            <img src="/images/ui-elements/packages-icons/gold-package-icon.jpg" alt="Gold Package" class="package-icon-img">
+                        </div>
+                        <h3 class="package-name">Premium Package</h3>
+                        <div class="package-price">
+                            <span class="currency">$</span>
+                            <span class="amount">24.99</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="package-features">
+                        <ul class="features-list">
+                            <li><i class="fas fa-check"></i> 500 votes per month</li>
+                            <li><i class="fas fa-check"></i> Advanced analytics</li>
+                            <li><i class="fas fa-check"></i> Player insights</li>
+                            <li><i class="fas fa-check"></i> Priority support</li>
+                            <li><i class="fas fa-check"></i> Exclusive content</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="package-footer">
+                        <button class="btn btn-warning package-btn">
+                            <i class="fas fa-shopping-cart"></i>
+                            Choose Premium
+                        </button>
+                    </div>
+                </div>
+
+                <!-- VIP Package -->
+                <div class="package-card vip-package animate-fade-in-up" style="animation-delay: 0.3s;">
+                    <div class="package-header">
+                        <div class="package-icon">
+                            <i class="fas fa-star"></i>
+                        </div>
+                        <h3 class="package-name">VIP Package</h3>
+                        <div class="package-price">
+                            <span class="currency">$</span>
+                            <span class="amount">49.99</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="package-features">
+                        <ul class="features-list">
+                            <li><i class="fas fa-check"></i> Unlimited votes</li>
+                            <li><i class="fas fa-check"></i> Real-time data</li>
+                            <li><i class="fas fa-check"></i> Personal coach</li>
+                            <li><i class="fas fa-check"></i> VIP events</li>
+                            <li><i class="fas fa-check"></i> Custom insights</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="package-footer">
+                        <button class="btn btn-success package-btn">
+                            <i class="fas fa-shopping-cart"></i>
+                            Choose VIP
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Comparison -->
+    <section class="features-comparison">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Package Comparison</h2>
+                <p class="section-description">See what each package offers to make the best choice</p>
+            </div>
+            
+            <div class="comparison-table-wrapper">
+                <div class="comparison-table">
+                    <div class="table-header">
+                        <div class="feature-name">Feature</div>
+                        <div class="package-column">Basic</div>
+                        <div class="package-column">Premium</div>
+                        <div class="package-column">VIP</div>
+                    </div>
+                    
+                    <div class="table-row">
+                        <div class="feature-name">Monthly Votes</div>
+                        <div class="package-column">100</div>
+                        <div class="package-column">500</div>
+                        <div class="package-column">Unlimited</div>
+                    </div>
+                    
+                    <div class="table-row">
+                        <div class="feature-name">Analytics</div>
+                        <div class="package-column">Basic</div>
+                        <div class="package-column">Advanced</div>
+                        <div class="package-column">Premium</div>
+                    </div>
+                    
+                    <div class="table-row">
+                        <div class="feature-name">Support</div>
+                        <div class="package-column">Community</div>
+                        <div class="package-column">Priority</div>
+                        <div class="package-column">Personal</div>
+                    </div>
+                    
+                    <div class="table-row">
+                        <div class="feature-name">Content</div>
+                        <div class="package-column">Standard</div>
+                        <div class="package-column">Exclusive</div>
+                        <div class="package-column">Custom</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Platinum Package -->
+    <section class="packages-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">VIP Experience</h2>
+                <p class="section-description">The ultimate coaching package for serious football enthusiasts</p>
+            </div>
+
+            <div class="packages-grid justify-content-center">
+                <div class="package-card platinum-package featured animate-fade-in-up" style="animation-delay: 0.3s;">
+                    <div class="featured-badge">
+                        <i class="fas fa-diamond"></i>
+                        VIP Exclusive
+                    </div>
+                    
+                    <div class="package-header">
+                        <div class="package-icon">
+                            <img src="/images/ui-elements/packages-icons/platinum-package-icon.jpg" alt="Platinum Package" class="package-icon-img">
+                        </div>
+                        <h3 class="package-name">Platinum Package</h3>
+                        <div class="package-price">
+                            <span class="currency">$</span>
+                            <span class="amount">49.99</span>
+                            <span class="period">/month</span>
+                        </div>
+                    </div>
+                    
+                    <div class="package-features">
+                        <ul class="features-list">
+                            <li><i class="fas fa-check"></i> Unlimited votes per month</li>
+                            <li><i class="fas fa-check"></i> Premium analytics & insights</li>
+                            <li><i class="fas fa-check"></i> Personal coaching consultant</li>
+                            <li><i class="fas fa-check"></i> VIP match access</li>
+                            <li><i class="fas fa-check"></i> Exclusive merchandise</li>
+                            <li><i class="fas fa-check"></i> 24/7 priority support</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="package-footer">
+                        <button class="btn btn-primary package-btn">
+                            <i class="fas fa-crown"></i>
+                            Choose Platinum
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Payment Methods Section -->
+    <section class="payment-section">
+        <div class="container">
+            <div class="section-header text-center mb-5">
+                <h2 class="section-title">Secure Payment Options</h2>
+                <p class="section-description">Multiple payment methods for your convenience</p>
+            </div>
+
+            <div class="payment-methods-grid">
+                <div class="payment-method-card">
+                    <img src="/images/ui-elements/packages-icons/payment-methods/MasterCard_Logo.png" alt="MasterCard" class="payment-logo">
+                    <h4>Credit Cards</h4>
+                    <p>Visa, MasterCard, and more</p>
+                </div>
+                
+                <div class="payment-method-card">
+                    <img src="/images/ui-elements/packages-icons/payment-methods/Visa-card-Logo.png" alt="Visa" class="payment-logo">
+                    <h4>Debit Cards</h4>
+                    <p>Direct bank transfers</p>
+                </div>
+                
+                <div class="payment-method-card">
+                    <img src="/images/ui-elements/packages-icons/payment-methods/Airtel-Money-Logo.png" alt="Airtel Money" class="payment-logo">
+                    <h4>Mobile Money</h4>
+                    <p>Airtel Money & Tigo Pesa</p>
+                </div>
+                
+                <div class="payment-method-card">
+                    <img src="/images/ui-elements/packages-icons/payment-methods/Tigo-money-logo.png" alt="Tigo Money" class="payment-logo">
+                    <h4>Digital Wallets</h4>
+                    <p>Fast and secure payments</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="container">
+            <div class="cta-content text-center">
+                <h2 class="cta-title">Ready to Start Coaching?</h2>
+                <p class="cta-description">Join thousands of fans who are already making a difference</p>
+                <div class="cta-buttons">
+                    <a href="/teams" class="btn btn-outline-light btn-lg">
+                        <i class="fas fa-users"></i>
+                        View Teams
+                    </a>
+                    <a href="/about" class="btn btn-outline-primary btn-lg">
+                        <i class="fas fa-info-circle"></i>
+                        Learn More
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Enhanced package card interactions
+        document.querySelectorAll('.package-card').forEach(card => {
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateY(-10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateY(0)';
+            });
+        });
+
+        // Package button interactions
+        document.querySelectorAll('.package-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Add click animation
+                this.style.transform = 'scale(0.95)';
+                setTimeout(() => {
+                    this.style.transform = 'scale(1)';
+                }, 150);
+                
+                // Show selection feedback
+                const packageName = this.closest('.package-card').querySelector('.package-name').textContent;
+                alert(`You selected the ${packageName}! Redirecting to checkout...`);
+            });
+        });
+
+        // Smooth scroll for anchor links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start'
+                    });
+                }
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+<!-- Enhanced Navigation Layout -->
+<div class="navigation-container">
+    <!-- Breadcrumb Navigation -->
+    <nav aria-label="breadcrumb" class="custom-breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item">
+                <a href="/" class="breadcrumb-link">
+                    <i class="fas fa-home"></i>
+                    <span>Home</span>
+                </a>
+            </li>
+            <li class="breadcrumb-item active" aria-current="page">
+                <span class="current-page">{{#if currentPage}}{{currentPage}}{{else}}Current Page{{/if}}</span>
+            </li>
+        </ol>
+    </nav>
+
+    <!-- Quick Navigation Buttons -->
+    <div class="quick-nav-section">
+        <div class="quick-nav-grid">
+            <a href="/" class="quick-nav-btn home-btn">
+                <i class="fas fa-home"></i>
+                <span>Home</span>
+            </a>
+            <a href="/teams" class="quick-nav-btn teams-btn">
+                <i class="fas fa-users"></i>
+                <span>Teams</span>
+            </a>
+            <a href="/vote-packages" class="quick-nav-btn vote-btn">
+                <i class="fas fa-vote-yea"></i>
+                <span>Vote</span>
+            </a>
+            <a href="/about" class="quick-nav-btn about-btn">
+                <i class="fas fa-info-circle"></i>
+                <span>About</span>
+            </a>
+        </div>
+    </div>
+
+    <!-- Context-Specific Navigation -->
+    <div class="context-nav-section">
+        {{#if showTeamActions}}
+        <div class="team-actions">
+            <h4 class="section-title">Team Actions</h4>
+            <div class="action-buttons">
+                <button class="action-btn simba-action">
+                    <i class="fas fa-star"></i>
+                    <span>Simba SC</span>
+                </button>
+                <button class="action-btn yanga-action">
+                    <i class="fas fa-star"></i>
+                    <span>Yanga Africans</span>
+                </button>
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if showVoteActions}}
+        <div class="vote-actions">
+            <h4 class="section-title">Voting Options</h4>
+            <div class="vote-options">
+                <a href="/vote-packages/basic" class="vote-option basic-vote">
+                    <i class="fas fa-gem"></i>
+                    <span>Basic Package</span>
+                </a>
+                <a href="/vote-packages/premium" class="vote-option premium-vote">
+                    <i class="fas fa-crown"></i>
+                    <span>Premium Package</span>
+                </a>
+                <a href="/vote-packages/vip" class="vote-option vip-vote">
+                    <i class="fas fa-star"></i>
+                    <span>VIP Package</span>
+                </a>
+            </div>
+        </div>
+        {{/if}}
+
+        {{#if showUserActions}}
+        <div class="user-actions">
+            <h4 class="section-title">User Actions</h4>
+            <div class="user-buttons">
+                <a href="/profile" class="user-btn profile-btn">
+                    <i class="fas fa-user"></i>
+                    <span>Profile</span>
+                </a>
+                <a href="/settings" class="user-btn settings-btn">
+                    <i class="fas fa-cog"></i>
+                    <span>Settings</span>
+                </a>
+                <a href="/logout" class="user-btn logout-btn">
+                    <i class="fas fa-sign-out-alt"></i>
+                    <span>Logout</span>
+                </a>
+            </div>
+        </div>
+        {{/if}}
+    </div>
+
+    <!-- Help & Support Section -->
+    <div class="help-section">
+        <h4 class="section-title">Need Help?</h4>
+        <div class="help-options">
+            <a href="/faq" class="help-link">
+                <i class="fas fa-question-circle"></i>
+                <span>FAQ</span>
+            </a>
+            <a href="/contact" class="help-link">
+                <i class="fas fa-envelope"></i>
+                <span>Contact Support</span>
+            </a>
+        </div>
+    </div>
+</div>

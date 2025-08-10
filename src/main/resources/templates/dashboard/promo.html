@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: html(~{::title}, ~{::content}, ~{::styles}, ~{::scripts})">
+<head>
+    <title>Submit Promo Code - Be The Champion Coach</title>
+    <th:block th:fragment="styles">
+        <style>
+            .promo-card {
+                background: white;
+                border-radius: 15px;
+                padding: 2rem;
+                margin-bottom: 2rem;
+                box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+                transition: transform 0.3s ease;
+            }
+
+            .promo-card:hover {
+                transform: translateY(-5px);
+            }
+
+            .promo-input {
+                background: linear-gradient(135deg, #f8f9fa 0%, #e3f2fd 100%);
+                border: 2px solid #1a237e;
+                border-radius: 10px;
+                padding: 1rem;
+                font-size: 1.2rem;
+                text-align: center;
+                letter-spacing: 2px;
+                font-weight: bold;
+            }
+
+            .promo-input:focus {
+                border-color: #4CAF50;
+                box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+            }
+
+            .submit-btn {
+                background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+                color: white;
+                border: none;
+                padding: 1rem 2rem;
+                border-radius: 25px;
+                font-size: 1.1rem;
+                font-weight: bold;
+                transition: all 0.3s ease;
+            }
+
+            .submit-btn:hover {
+                transform: translateY(-2px);
+                box-shadow: 0 8px 25px rgba(76, 175, 80, 0.3);
+            }
+
+            .usage-card {
+                background: white;
+                border-radius: 15px;
+                padding: 1.5rem;
+                margin-bottom: 1rem;
+                border-left: 5px solid #1a237e;
+            }
+
+            .usage-date {
+                color: #666;
+                font-size: 0.9rem;
+            }
+
+            .benefits-list {
+                background: linear-gradient(135deg, #e8f5e8 0%, #f0f8f0 100%);
+                border-radius: 10px;
+                padding: 1.5rem;
+                margin: 1rem 0;
+            }
+
+            .benefit-item {
+                display: flex;
+                align-items: center;
+                margin-bottom: 0.5rem;
+            }
+
+            .benefit-icon {
+                color: #4CAF50;
+                margin-right: 0.5rem;
+                font-size: 1.2rem;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Header -->
+        <div class="promo-card">
+            <h2 class="mb-4">Submit Promo Code</h2>
+            <p class="lead">Enter your promotional code to unlock additional voting power!</p>
+        </div>
+
+        <!-- Promo Code Form -->
+        <div class="promo-card">
+            <h3 class="mb-4">Enter Promo Code</h3>
+            <form id="promoForm">
+                <div class="mb-4">
+                    <label for="promoCode" class="form-label">Promo Code</label>
+                    <input type="text" 
+                           class="form-control promo-input" 
+                           id="promoCode" 
+                           name="promoCode" 
+                           placeholder="Enter your promo code here"
+                           maxlength="20"
+                           required>
+                    <div class="form-text">Enter the promo code found on promotional items</div>
+                </div>
+                <button type="submit" class="btn submit-btn">
+                    <i class="fas fa-gift"></i> Submit Code
+                </button>
+            </form>
+        </div>
+
+        <!-- Benefits Section -->
+        <div class="promo-card">
+            <h3 class="mb-4">Promo Code Benefits</h3>
+            <div class="benefits-list">
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle benefit-icon"></i>
+                    <span>Vote for all eleven players three times</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle benefit-icon"></i>
+                    <span>Complete team lineup voting</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle benefit-icon"></i>
+                    <span>Code expires after three uses</span>
+                </div>
+                <div class="benefit-item">
+                    <i class="fas fa-check-circle benefit-icon"></i>
+                    <span>One-time use per user</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Usage History -->
+        <div class="promo-card" th:if="${promoCodeUsages != null and !promoCodeUsages.empty}">
+            <h3 class="mb-4">Your Promo Code Usage</h3>
+            <div th:each="usage : ${promoCodeUsages}" class="usage-card">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="mb-1" th:text="${usage.promoCode}">PROMO123</h5>
+                        <p class="usage-date" th:text="${#temporals.format(usage.usedAt, 'dd MMM yyyy HH:mm')}">Used on 15 Jan 2025</p>
+                    </div>
+                    <span class="badge bg-success">Used</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="text-center mt-4">
+            <a th:href="@{/dashboard}" class="btn btn-secondary me-2">
+                <i class="fas fa-arrow-left"></i> Back to Dashboard
+            </a>
+            <a th:href="@{/dashboard/vote}" class="btn btn-primary">
+                <i class="fas fa-vote-yea"></i> Start Voting
+            </a>
+        </div>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script>
+            document.getElementById('promoForm').addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                const promoCode = document.getElementById('promoCode').value.trim();
+                
+                if (!promoCode) {
+                    showAlert('Please enter a promo code', 'warning');
+                    return;
+                }
+
+                // Disable submit button
+                const submitBtn = document.querySelector('.submit-btn');
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+                fetch('/dashboard/promo/submit', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        promoCode: promoCode
+                    })
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        showAlert(data.message, 'success');
+                        document.getElementById('promoCode').value = '';
+                        
+                        // Reload page after 2 seconds to show updated usage
+                        setTimeout(() => {
+                            location.reload();
+                        }, 2000);
+                    } else {
+                        showAlert(data.message, 'danger');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    showAlert('Failed to submit promo code', 'danger');
+                })
+                .finally(() => {
+                    // Re-enable submit button
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-gift"></i> Submit Code';
+                });
+            });
+
+            function showAlert(message, type) {
+                const alertDiv = document.createElement('div');
+                alertDiv.className = `alert alert-${type} alert-dismissible fade show`;
+                alertDiv.innerHTML = `
+                    ${message}
+                    <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                `;
+                
+                const container = document.querySelector('.container');
+                container.insertBefore(alertDiv, container.firstChild);
+                
+                // Auto-dismiss after 5 seconds
+                setTimeout(() => {
+                    alertDiv.remove();
+                }, 5000);
+            }
+
+            // Auto-format promo code input
+            document.getElementById('promoCode').addEventListener('input', function(e) {
+                let value = e.target.value.toUpperCase();
+                // Remove any non-alphanumeric characters
+                value = value.replace(/[^A-Z0-9]/g, '');
+                e.target.value = value;
+            });
+        </script>
+    </th:block>
+</body>
+</html> 

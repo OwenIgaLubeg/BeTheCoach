@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org"
+      th:replace="layout/base :: html(~{::title}, ~{::content}, ~{::styles}, ~{::scripts})">
+<head>
+    <title th:text="${team.teamName + ' - Matchday Team'}">Matchday Team - Be The Coach</title>
+    <th:block th:fragment="styles">
+        <style>
+            /* Match Container */
+            .match-container {
+                max-width: 1200px;
+                margin: 0 auto;
+                padding: 2rem;
+            }
+
+            /* Match Header */
+            .match-header {
+                background: linear-gradient(135deg, #1a237e 0%, #283593 100%);
+                color: white;
+                padding: 3rem 2rem;
+                border-radius: 15px;
+                margin-bottom: 2rem;
+                text-align: center;
+                position: relative;
+                overflow: hidden;
+            }
+
+            .match-header::before {
+                content: '';
+                position: absolute;
+                top: 0;
+                left: 0;
+                right: 0;
+                bottom: 0;
+                background: url('/images/pattern-bg.png') center/cover;
+                opacity: 0.1;
+                z-index: 0;
+            }
+
+            .header-content {
+                position: relative;
+                z-index: 1;
+            }
+
+            .match-title {
+                font-size: 2.5rem;
+                font-weight: 700;
+                margin-bottom: 1rem;
+            }
+
+            .match-meta {
+                display: flex;
+                justify-content: center;
+                gap: 2rem;
+                color: rgba(255,255,255,0.9);
+            }
+
+            .meta-item {
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+            }
+
+            /* Team Selection */
+            .team-selection {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+                gap: 2rem;
+                margin-bottom: 2rem;
+            }
+
+            /* Player Card */
+            .player-card {
+                background: white;
+                border-radius: 10px;
+                padding: 1.5rem;
+                box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+                transition: all 0.3s ease;
+                cursor: pointer;
+                position: relative;
+            }
+
+            .player-card:hover {
+                transform: translateY(-5px);
+                box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            }
+
+            .player-card.selected {
+                border: 2px solid #1a237e;
+            }
+
+            .player-header {
+                display: flex;
+                align-items: center;
+                gap: 1rem;
+                margin-bottom: 1rem;
+            }
+
+            .player-avatar {
+                width: 60px;
+                height: 60px;
+                border-radius: 50%;
+                object-fit: cover;
+            }
+
+            .player-info {
+                flex: 1;
+            }
+
+            .player-name {
+                font-weight: 600;
+                color: #333;
+                margin-bottom: 0.25rem;
+            }
+
+            .player-position {
+                color: #666;
+                font-size: 0.875rem;
+            }
+
+            .player-stats {
+                display: grid;
+                grid-template-columns: repeat(3, 1fr);
+                gap: 1rem;
+                margin-top: 1rem;
+            }
+
+            .stat-item {
+                text-align: center;
+            }
+
+            .stat-value {
+                font-weight: 700;
+                color: #1a237e;
+            }
+
+            .stat-label {
+                font-size: 0.75rem;
+                color: #666;
+            }
+
+            /* Formation Display */
+            .formation-display {
+                background: #f8f9fa;
+                padding: 2rem;
+                border-radius: 10px;
+                margin-bottom: 2rem;
+            }
+
+            .formation-grid {
+                display: grid;
+                grid-template-columns: repeat(4, 1fr);
+                gap: 1rem;
+                margin-top: 1rem;
+            }
+
+            .formation-position {
+                background: white;
+                padding: 1rem;
+                border-radius: 8px;
+                text-align: center;
+                border: 2px dashed #e0e0e0;
+                min-height: 100px;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                transition: all 0.3s ease;
+            }
+
+            .formation-position.filled {
+                border-style: solid;
+                border-color: #1a237e;
+            }
+
+            .formation-position.dragging-over {
+                background: #e8eaf6;
+                border-color: #1a237e;
+            }
+
+            /* Submit Button */
+            .submit-selection {
+                background: #1a237e;
+                color: white;
+                padding: 1rem 2rem;
+                border: none;
+                border-radius: 8px;
+                font-weight: 600;
+                cursor: pointer;
+                transition: all 0.3s ease;
+                width: 100%;
+                max-width: 300px;
+                margin: 0 auto;
+                display: block;
+            }
+
+            .submit-selection:hover:not(:disabled) {
+                background: #283593;
+                transform: translateY(-2px);
+            }
+
+            .submit-selection:disabled {
+                background: #9e9e9e;
+                cursor: not-allowed;
+            }
+
+            /* Filters */
+            .filters-section {
+                margin-bottom: 2rem;
+            }
+
+            .filters-grid {
+                display: grid;
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+                gap: 1rem;
+            }
+
+            .filter-group {
+                position: relative;
+            }
+
+            .filter-select {
+                width: 100%;
+                padding: 0.75rem;
+                border: 2px solid #e0e0e0;
+                border-radius: 8px;
+                appearance: none;
+                background: white;
+                cursor: pointer;
+            }
+
+            .filter-select:focus {
+                border-color: #1a237e;
+                outline: none;
+            }
+
+            /* Responsive Design */
+            @media (max-width: 768px) {
+                .match-container {
+                    padding: 1rem;
+                }
+                
+                .match-title {
+                    font-size: 2rem;
+                }
+                
+                .match-meta {
+                    flex-direction: column;
+                    gap: 1rem;
+                }
+                
+                .team-selection {
+                    grid-template-columns: 1fr;
+                }
+                
+                .formation-grid {
+                    grid-template-columns: repeat(2, 1fr);
+                }
+            }
+
+            /* Animations */
+            @keyframes fadeIn {
+                from {
+                    opacity: 0;
+                    transform: translateY(20px);
+                }
+                to {
+                    opacity: 1;
+                    transform: translateY(0);
+                }
+            }
+
+            .animate-fade-in {
+                animation: fadeIn 0.5s ease-out forwards;
+            }
+
+            /* Loading States */
+            .loading {
+                position: relative;
+            }
+
+            .loading::after {
+                content: "";
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+                background: rgba(255,255,255,0.8);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                border-radius: 10px;
+            }
+
+            /* Drag and Drop */
+            .draggable {
+                cursor: move;
+            }
+
+            .dragging {
+                opacity: 0.5;
+            }
+
+            /* Tooltips */
+            .tooltip {
+                position: absolute;
+                background: #333;
+                color: white;
+                padding: 0.5rem 1rem;
+                border-radius: 4px;
+                font-size: 0.875rem;
+                z-index: 1000;
+                opacity: 0;
+                transition: opacity 0.3s ease;
+            }
+
+            .tooltip.show {
+                opacity: 1;
+            }
+        </style>
+    </th:block>
+</head>
+<body>
+    <div th:fragment="content">
+        <!-- Navigation -->
+        <div th:replace="layout/navigation :: pageNavigation(breadcrumb=${team.teamName}, pageContext='matchday')">
+        </div>
+        <div class="countdown-banner">
+            <h4 class="mb-3">
+                <span th:if="${team.isFinalized}">Match Starts In</span>
+                <span th:unless="${team.isFinalized}">Team Selection Voting Ends In</span>
+            </h4>
+            <div class="countdown-time" th:id="'countdown'">Loading...</div>
+        </div>
+
+        <!-- Coaches Section (if finalized) -->
+        <div th:if="${team.isFinalized}" class="row mb-4">
+            <div class="col-md-6">
+                <div class="coach-card">
+                    <div class="d-flex align-items-center">
+                        <img th:src="${team.headCoach.avatarUrl}" class="coach-avatar" alt="Head Coach">
+                        <div>
+                            <h5 class="mb-1" th:text="${team.headCoach.username}">Head Coach</h5>
+                            <div class="text-muted">Head Coach</div>
+                            <div class="text-success">
+                                <i class="fas fa-trophy"></i> Quiz Winner
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="coach-card">
+                    <div class="d-flex align-items-center">
+                        <img th:src="${team.assistantCoach.avatarUrl}" class="coach-avatar" alt="Assistant Coach">
+                        <div>
+                            <h5 class="mb-1" th:text="${team.assistantCoach.username}">Assistant Coach</h5>
+                            <div class="text-muted">Assistant Coach</div>
+                            <div class="text-success">
+                                <i class="fas fa-trophy"></i> Quiz Runner-up
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Team Selection Section -->
+        <div class="pitch">
+            <div class="row">
+                <!-- Starting XI -->
+                <div th:each="player : ${team.selectedPlayers}" 
+                     th:if="${player.isStarting}"
+                     class="col-md-2">
+                    <div class="player-card" th:classappend="${player.voteCount > 0 ? 'selected' : ''}">
+                        <div class="player-number" th:text="${playerStat.count}">1</div>
+                        <div class="vote-count">
+                            <i class="fas fa-vote-yea"></i>
+                            <span th:text="${player.voteCount}">0</span>
+                        </div>
+                        <h6 th:text="${player.playerName}">Player Name</h6>
+                        <small class="text-muted" th:text="${player.position}">Position</small>
+                        
+                        <button th:if="${!team.isFinalized}"
+                                th:onclick="'voteForPlayer(\'' + ${player.playerId} + '\')'"
+                                class="btn btn-sm btn-primary mt-2">
+                            Vote
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Substitutes -->
+            <div class="mt-4">
+                <h5>Substitutes</h5>
+                <div class="row">
+                    <div th:each="player : ${team.selectedPlayers}" 
+                         th:unless="${player.isStarting}"
+                         class="col-md-2">
+                        <div class="player-card" th:classappend="${player.voteCount > 0 ? 'selected' : ''}">
+                            <div class="player-number" th:text="${playerStat.count + 11}">12</div>
+                            <div class="vote-count">
+                                <i class="fas fa-vote-yea"></i>
+                                <span th:text="${player.voteCount}">0</span>
+                            </div>
+                            <h6 th:text="${player.playerName}">Player Name</h6>
+                            <small class="text-muted" th:text="${player.position}">Position</small>
+                            
+                            <button th:if="${!team.isFinalized}"
+                                    th:onclick="'voteForPlayer(\'' + ${player.playerId} + '\')'"
+                                    class="btn btn-sm btn-primary mt-2">
+                                Vote
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <th:block th:fragment="scripts">
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.5.1/sockjs.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+        <script th:inline="javascript">
+            const team = /*[[${team}]]*/ {};
+            const targetTime = team.isFinalized ? team.matchKickoff : team.votingEndTime;
+
+            function updateCountdown() {
+                const now = new Date().getTime();
+                const target = new Date(targetTime).getTime();
+                const diff = target - now;
+                
+                if (diff <= 0) {
+                    document.getElementById('countdown').textContent = 'Event Started';
+                    if (!team.isFinalized) {
+                        location.reload(); // Reload to show finalized team
+                    }
+                    return;
+                }
+                
+                const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+                const hours = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                
+                document.getElementById('countdown').textContent = 
+                    `${days}d ${hours}h ${minutes}m ${seconds}s`;
+            }
+
+            function voteForPlayer(playerId) {
+                fetch(`/matchday/${team.teamId}/${team.matchId}/vote`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded',
+                        'X-CSRF-TOKEN': document.querySelector('meta[name="_csrf"]').content
+                    },
+                    body: `playerId=${playerId}`
+                })
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        // Show success toast
+                        document.getElementById('voteSuccessMessage').textContent = 
+                            `Successfully voted for ${data.playerName}`;
+                        const successToast = new bootstrap.Toast(document.getElementById('voteSuccessToast'));
+                        successToast.show();
+                        
+                        // Update vote counts and UI
+                        document.querySelector(`[data-player-id="${playerId}"] .vote-count span`).textContent = data.voteCount;
+                        document.querySelector(`[data-player-id="${playerId}"]`).classList.add('selected');
+                    } else {
+                        throw new Error(data.message || 'Vote failed');
+                    }
+                })
+                .catch(error => {
+                    console.error('Error:', error);
+                    document.getElementById('errorMessage').textContent = 
+                        error.message || 'Error casting vote. Please try again.';
+                    const errorToast = new bootstrap.Toast(document.getElementById('errorToast'));
+                    errorToast.show();
+                });
+            }
+
+            // Initialize countdown
+            updateCountdown();
+            setInterval(updateCountdown, 1000);
+
+            // Connect to WebSocket for real-time updates
+            const socket = new SockJS('/ws');
+            const stompClient = Stomp.over(socket);
+            
+            stompClient.connect({}, function(frame) {
+                stompClient.subscribe('/topic/team/' + team.teamId, function(message) {
+                    const update = JSON.parse(message.body);
+                    if (update.type === 'PLAYER_VOTE') {
+                        // Update vote count without page reload
+                        document.querySelector(`[data-player-id="${update.playerId}"] .vote-count span`).textContent = update.voteCount;
+                        document.querySelector(`[data-player-id="${update.playerId}"]`).classList.add('selected');
+                        
+                        // Show toast notification
+                        document.getElementById('newVoteMessage').textContent = 
+                            `${update.voterName} voted for ${update.playerName}`;
+                        const newVoteToast = new bootstrap.Toast(document.getElementById('newVoteToast'));
+                        newVoteToast.show();
+                    } else if (update.type === 'TEAM_FINALIZED') {
+                        // Show finalization toast and reload
+                        document.getElementById('teamFinalizedMessage').textContent = 
+                            'Team has been finalized! Reloading page...';
+                        const finalizedToast = new bootstrap.Toast(document.getElementById('teamFinalizedToast'));
+                        finalizedToast.show();
+                        
+                        setTimeout(() => location.reload(), 2000);
+                    }
+                });
+            });
+        </script>
+
+        <!-- Toast Notifications -->
+        <div class="toast-container position-fixed bottom-0 end-0 p-3">
+            <div id="voteSuccessToast" class="toast" role="alert">
+                <div class="toast-header bg-success text-white">
+                    <i class="fas fa-check-circle me-2"></i>
+                    <strong class="me-auto">Success</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="voteSuccessMessage"></div>
+            </div>
+
+            <div id="newVoteToast" class="toast" role="alert">
+                <div class="toast-header bg-info text-white">
+                    <i class="fas fa-vote-yea me-2"></i>
+                    <strong class="me-auto">New Vote</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="newVoteMessage"></div>
+            </div>
+
+            <div id="teamFinalizedToast" class="toast" role="alert">
+                <div class="toast-header bg-primary text-white">
+                    <i class="fas fa-flag-checkered me-2"></i>
+                    <strong class="me-auto">Team Finalized</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="teamFinalizedMessage"></div>
+            </div>
+
+            <div id="errorToast" class="toast" role="alert">
+                <div class="toast-header bg-danger text-white">
+                    <i class="fas fa-exclamation-circle me-2"></i>
+                    <strong class="me-auto">Error</strong>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="toast"></button>
+                </div>
+                <div class="toast-body" id="errorMessage"></div>
+            </div>
+        </div>
+    </th:block>
+</body>
+</html>
